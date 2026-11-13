@@ -1,0 +1,10 @@
+packages:
+  circuits-examples.cabal
+  ../circuits/circuits.cabal
+  ../numhask/numhask.cabal
+  ../numhask-space/numhask-space.cabal
+  ../circuits-chu/circuits-chu.cabal
+  ../circuits-rel/circuits-rel.cabal
+  ../circuits-prob/circuits-prob.cabal
+
+write-ghc-environment-files: always

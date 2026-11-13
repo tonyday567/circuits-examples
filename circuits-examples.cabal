@@ -1,0 +1,137 @@
+cabal-version: 3.0
+name: circuits-examples
+version: 0.1.0.0
+license: BSD-3-Clause
+copyright: circuits contributors (c) 2026
+category: control
+author: circuits contributors
+maintainer: circuits contributors
+synopsis: circuits examples and their failing oracles
+description:
+  Corpus counting through the bimonoid, run-length encoding through a
+  closing tick, integer division as a traced loop, reachability through
+  the span equipment, and Klein-bottle cover paths. Each executable has
+  an exact witness and named mutants.
+
+build-type: Simple
+tested-with:
+  ghc ==9.10.1
+  ghc ==9.12.2
+  ghc ==9.14.1
+
+extra-doc-files:
+  readme.md
+
+extra-source-files:
+  input/from.reference.txt
+  input/from.txt
+  input/rle.reference.txt
+  input/rle.txt
+  input/thread-edges.tsv
+
+common ghc-options-stanza
+  ghc-options:
+    -Wall
+    -Wcompat
+    -Widentities
+    -Wincomplete-record-updates
+    -Wincomplete-uni-patterns
+    -Wpartial-fields
+    -Wredundant-constraints
+
+executable example-count
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Count.hs
+  hs-source-dirs: app
+  ghc-options:
+    -O2
+    -rtsopts
+    -main-is
+    Example.Count
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits,
+    containers >=0.6 && <0.9,
+
+executable example-rle
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Rle.hs
+  hs-source-dirs: app
+  ghc-options:
+    -O2
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits,
+
+executable example-divmod
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/DivMod.hs
+  hs-source-dirs: app
+  ghc-options:
+    -O2
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits,
+
+executable example-reach
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Reach.hs
+  hs-source-dirs: app
+  ghc-options:
+    -O2
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits,
+
+executable example-klein
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Klein.hs
+  hs-source-dirs: app
+  ghc-options:
+    -O2
+    -rtsopts
+    -main-is
+    Example.Klein
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits,
+    circuits-chu,
+    numhask,
+    numhask-space,
+
+executable example-count-law
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/CountLaw.hs
+  hs-source-dirs: app
+  other-modules: Example.Count
+  ghc-options:
+    -O2
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits,
+    containers >=0.6 && <0.9,
+
+executable circuits-examples-axioma
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: circuits-examples-axioma.hs
+  hs-source-dirs: app
+  ghc-options: -O2
+  build-depends:
+    base >=4.20 && <5

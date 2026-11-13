@@ -1,0 +1,70 @@
+{-# LANGUAGE ForeignFunctionInterface #-}
+
+module Main (main) where
+
+import Data.Bits (shiftR)
+import Foreign.C.String (CString, withCString)
+import Foreign.C.Types (CInt (..))
+import System.Exit (exitFailure)
+
+foreign import ccall unsafe "system" c_system :: CString -> IO CInt
+
+data Expect = Success | Failure
+  deriving (Eq, Show)
+
+data Oracle = Oracle
+  { executable :: String,
+    arguments :: String,
+    expectation :: Expect
+  }
+
+oracle :: String -> String -> Expect -> Oracle
+oracle = Oracle
+
+oracles :: [Oracle]
+oracles =
+  [ oracle "example-count" "--shape left" Success,
+    oracle "example-count" "--shape tree" Success,
+    oracle "example-count" "--shape shard" Success,
+    oracle "example-count" "--shape left --mutant union" Failure,
+    oracle "example-count" "--shape shard --mutant keyshard" Failure,
+    oracle "example-rle" "" Success,
+    oracle "example-rle" "--mutant noclose" Failure,
+    oracle "example-rle" "--mutant le" Failure,
+    oracle "example-rle" "--mutant twice" Failure,
+    oracle "example-divmod" "" Success,
+    oracle "example-divmod" "--mutant transposed" Failure,
+    oracle "example-divmod" "--mutant le" Failure,
+    oracle "example-reach" "" Success,
+    oracle "example-reach" "--mutant 6" Failure,
+    oracle "example-count-law" "" Success,
+    oracle "example-count-law" "--mutant union" Failure,
+    oracle "example-count-law" "--mutant keyshard" Failure,
+    oracle "example-klein" "" Success,
+    oracle "example-klein" "--mutant reverse-boundary" Failure,
+    oracle "example-klein" "--mutant drop-flip" Failure,
+    oracle "example-klein" "--mutant global-resample" Failure,
+    oracle "example-klein" "--mutant contextual" Failure,
+    oracle "example-klein" "--mutant bad-backward" Failure
+  ]
+
+commandFor :: Oracle -> String
+commandFor o = "\"$(cabal list-bin " <> executable o <> ")\" " <> arguments o
+
+runOracle :: Oracle -> IO Bool
+runOracle o = do
+  let command = commandFor o
+  putStrLn ("RUN " <> command)
+  status <- withCString command c_system
+  let code = if status == 0 then 0 else fromIntegral (status `shiftR` 8) :: Int
+      ok = if expectation o == Success then code == 0 else code /= 0
+  putStrLn ((if ok then "PASS " else "FAIL ") <> executable o <> " " <> arguments o <> " · exit " <> show code <> " · expected " <> show (expectation o))
+  pure ok
+
+main :: IO ()
+main = do
+  results <- mapM runOracle oracles
+  let failures = length (filter not results)
+  if failures == 0
+    then putStrLn ("🟢 " <> show (length oracles) <> " oracle commands behaved as expected")
+    else putStrLn ("🔴 " <> show failures <> " oracle commands contradicted their expectation") >> exitFailure
