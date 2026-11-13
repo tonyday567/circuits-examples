@@ -9,9 +9,8 @@ maintainer: circuits contributors
 synopsis: circuits examples and their failing oracles
 description:
   Corpus counting through the bimonoid, run-length encoding through a
-  closing tick, integer division as a traced loop, reachability through
-  the span equipment, and Klein-bottle cover paths. Each executable has
-  an exact witness and named mutants.
+  closing tick, integer division as a traced loop, and reachability through
+  the span equipment. Each executable has an exact witness and named mutants.
 
 build-type: Simple
 tested-with:
@@ -93,24 +92,6 @@ executable example-reach
   build-depends:
     base >=4.20 && <5,
     circuits,
-
-executable example-klein
-  import: ghc-options-stanza
-  default-language: GHC2024
-  main-is: Example/Klein.hs
-  hs-source-dirs: app
-  ghc-options:
-    -O2
-    -rtsopts
-    -main-is
-    Example.Klein
-
-  build-depends:
-    base >=4.20 && <5,
-    circuits,
-    circuits-chu,
-    numhask,
-    numhask-space,
 
 executable example-count-law
   import: ghc-options-stanza

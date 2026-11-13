@@ -39,13 +39,7 @@ oracles =
     oracle "example-reach" "--mutant 6" Failure,
     oracle "example-count-law" "" Success,
     oracle "example-count-law" "--mutant union" Failure,
-    oracle "example-count-law" "--mutant keyshard" Failure,
-    oracle "example-klein" "" Success,
-    oracle "example-klein" "--mutant reverse-boundary" Failure,
-    oracle "example-klein" "--mutant drop-flip" Failure,
-    oracle "example-klein" "--mutant global-resample" Failure,
-    oracle "example-klein" "--mutant contextual" Failure,
-    oracle "example-klein" "--mutant bad-backward" Failure
+    oracle "example-count-law" "--mutant keyshard" Failure
   ]
 
 commandFor :: Oracle -> String
