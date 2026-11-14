@@ -1,5 +1,6 @@
 packages:
   circuits-examples.cabal
   ../circuits/circuits.cabal
+  ../circuits-meter/circuits-meter.cabal
 
 write-ghc-environment-files: always

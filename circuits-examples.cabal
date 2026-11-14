@@ -6,11 +6,12 @@ copyright: circuits contributors (c) 2026
 category: control
 author: circuits contributors
 maintainer: circuits contributors
-synopsis: circuits examples and their failing oracles
+synopsis: circuits examples and their oracles
 description:
   Corpus counting through the bimonoid, run-length encoding through a
-  closing tick, integer division as a traced loop, and reachability through
-  the span equipment. Each executable has an exact witness and named mutants.
+  closing tick, integer division as a traced loop, reachability through
+  the span equipment, and word counting with labelled pipeline metering.
+  Deterministic examples have exact witnesses and named mutants.
 
 build-type: Simple
 tested-with:
@@ -22,6 +23,7 @@ extra-doc-files:
   readme.md
 
 extra-source-files:
+  input/alice.md
   input/from.reference.txt
   input/from.txt
   input/rle.reference.txt
@@ -37,6 +39,24 @@ common ghc-options-stanza
     -Wincomplete-uni-patterns
     -Wpartial-fields
     -Wredundant-constraints
+
+executable example-words
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Words.hs
+  hs-source-dirs: app
+  ghc-options:
+    -O2
+    -rtsopts
+    -main-is
+    Example.Words
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits,
+    circuits-meter,
+    containers >=0.6 && <0.9,
+    deepseq >=1.4 && <1.6,
 
 executable example-count
   import: ghc-options-stanza
