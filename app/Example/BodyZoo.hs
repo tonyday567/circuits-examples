@@ -27,8 +27,6 @@
 -- (7,Just 14)
 module Example.BodyZoo
   ( module Circuit.Machine,
-    Cell(..),
-    Mealy,
     MealyT(..),
     MealyP,
     FoldBody(..),
@@ -73,7 +71,6 @@ import Circuit.Machine
 import Circuit.Bimonoid (Copy (..))
 import Circuit.Category (BiK (..), Category (..), K (..), (.>))
 import Circuit.Poly (Dir, Lens, Poly, Pos, applyLens, lens)
-import Circuit.Step (Step (..))
 import Circuit.Syntax (evalInto)
 import Circuit.Tensor (Cocartesian (..), Const (..), ConstInject (..), SemiTensor (..), Symmetric (..), Tensor, TheseElim (..), Unit, Unital (..), innerSwap, unConst)
 import Circuit.Trace (FreeTrace, Knot (..))
@@ -91,16 +88,7 @@ import Prelude hiding (id, init, (.))
 -- >>> import qualified Circuit.Syntax as S
 -- >>> import Data.These (These (..), these)
 
--- | The fused machine: a given seed leg at the tensor's unit, and one
--- iterating 'Step'. 'Mealy' is the diagonal; 'MealyT' seals the
--- channel existentially.
-data Cell t t' ch ch' arr i o = Cell
-  { seed :: arr (Unit t) ch,
-    step :: Step t t' ch ch' arr i o
-  }
-
-type Mealy t ch arr i o = Cell t t ch ch arr i o
-
+-- | The core fused machine with its channel sealed existentially.
 data MealyT t arr i o = forall ch. MealyT (Mealy t ch arr i o)
 
 -- | 'MealyT' is a category under the same structural conditions as
