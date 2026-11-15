@@ -23,7 +23,9 @@ oracle = Oracle
 
 oracles :: [Oracle]
 oracles =
-  [ oracle "example-words" "" Success,
+  [ oracle "example-body-zoo" "" Success,
+    oracle "example-words" "" Success,
+    oracle "example-meter" "" Success,
     oracle "example-count" "--shape left" Success,
     oracle "example-count" "--shape tree" Success,
     oracle "example-count" "--shape shard" Success,
