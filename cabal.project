@@ -1,6 +1,14 @@
 packages:
   circuits-examples.cabal
+  ../chart-svg/chart-svg.cabal
   ../circuits/circuits.cabal
   ../circuits-meter/circuits-meter.cabal
+  ../circuits-parser/circuits-parser.cabal
+  ../formatn/formatn.cabal
+  ../harpie/harpie.cabal
+  ../markup-parse/markup-parse.cabal
+  ../numhask/numhask.cabal
+  ../numhask-space/numhask-space.cabal
+  ../prettychart/prettychart.cabal
 
 write-ghc-environment-files: always
