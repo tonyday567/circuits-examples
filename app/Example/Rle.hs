@@ -26,7 +26,7 @@
 -- in every report.
 module Main (main) where
 
-import Circuit.Machine (Body (..))
+import Circuit.Body (Body (..))
 import Circuit.Traced ((:.) (..))
 import Control.Monad (when)
 import Data.Char (chr, ord)

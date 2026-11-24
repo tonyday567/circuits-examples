@@ -14,10 +14,9 @@ module Axioma.BodyBiK
 where
 
 import Axioma.Common (Verbosity (..), checkV)
+import Circuit.Body (Body (..), bodyBiK)
 import Circuit.Category (BiK (..), id, (.))
-import Circuit.Machine (Body (..))
 import Control.Monad (when)
-import Example.BodyZoo (bodyBiK)
 import Prelude hiding (id, (.))
 
 -- | The @Either@ row: the first stage's emit returns @Left@, so the composite

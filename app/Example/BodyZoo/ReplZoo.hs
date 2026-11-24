@@ -18,10 +18,10 @@ module Example.BodyZoo.ReplZoo
   )
 where
 
+import Circuit.Body (Body, LensBody, Poles, ProfunctorBody, TheseBody)
 import Circuit.Category (K)
-import Circuit.Machine (Body, Poles)
+import Circuit.Step (Cell)
 import Circuit.Tensor (Const)
-import Example.BodyZoo (Cell, LensBody, ProfunctorBody, TheseBody)
 
 -- | LSP: effectful parallel set/view legs, with diagnostics read from the
 -- tick-start channel. Birth is supplied by the enclosing driver, @set@ folds
@@ -35,7 +35,7 @@ type Ghci s i o = Body (,) Const s s (K IO) i o
 
 -- | Cron: effectful channel-only, input-only, and combined legs. Birth is
 -- supplied by the enclosing driver, each firing leg produces its optional
--- event, and 'Circuit.Machine.chLeg' gives spontaneous ticks.
+-- event, and 'Circuit.Body.chLeg' gives spontaneous ticks.
 type Cron s i e = TheseBody (,) s s (K IO) i (Maybe e)
 
 -- | Echo: a pure memoryless machine whose channel is the current input.

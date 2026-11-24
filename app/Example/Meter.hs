@@ -12,8 +12,8 @@ module Example.Meter
   )
 where
 
+import Circuit.Body (Body (..))
 import Circuit.Category (K (..))
-import Circuit.Machine (Body (..))
 import Circuit.Meter (Meter, nShot)
 import Circuit.Tensor (Const (..))
 import Data.Int (Int64)

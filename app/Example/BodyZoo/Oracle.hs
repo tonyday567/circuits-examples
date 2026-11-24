@@ -9,13 +9,15 @@
 module Main (main) where
 
 import Axioma.BodyBiK (bodyBiKTopic)
-import Axioma.Zoo (ghciTopic, zooTopic)
 import Axioma.Common (Verbosity (..), checkIOV, checkV)
+import Axioma.Zoo (ghciTopic, zooTopic)
+import Circuit.Body (Body (Body), EitherBody (..), FoldBody (..), LensBody (..), OpticBody (..), ProfunctorBody (..), TheseBody (..), bodyAsLens, fuseEitherBody, fuseFoldBody, fuseLensBody, fuseOpticBody, fuseProfunctorBody, fuseTheseBody, lensAsLensBody, lensAsOptic, lensBodyAsLens, lensBodyToOptic, opticAsLens, opticToLensBody, unfuseEitherBody, unfuseTheseBody)
 import Circuit.Category (K (..), id, (.))
-import Example.BodyZoo (Body (Body), Cell (..), EitherBody (..), FoldBody (..), LensBody (..), MealyT (..), MergeNat (..), Moore, MooreT (..), OpticBody (..), ProfunctorBody (..), Q (..), SomeQ (..), Step (..), TheseBody (..), YBody, ZBody, bodyAsLens, fold, fuseEitherBody, fuseFoldBody, fuseLensBody, fuseOpticBody, fuseProfunctorBody, fuseQ, fuseTheseBody, lensAsLensBody, lensAsOptic, lensBodyAsLens, lensBodyToOptic, mealyToKnot, mooreToKnot, opticAsLens, opticToLensBody, opticToQ, scan, scanT, sealQ, traceToMoore, unfuseEitherBody, unfuseTheseBody)
+import Circuit.Machine (MealyT (..), MergeNat (..), Moore (..), MooreT (..), fold, scan, scanT)
 import Circuit.Poly (Lens, applyLens, lens)
+import Circuit.Step (Cell (..), Step (..))
 import Circuit.Syntax qualified as S
-import Circuit.Tensor (Const (..), SemiTensor (..), Symmetric (..), Tensor, Unital (..), unConst)
+import Circuit.Tensor (Const (..), SemiTensor (..), Symmetric (..), Unital (..), unConst)
 import Circuit.Trace (FreeTrace)
 import Circuit.Traced (Assoc (..), OuterSwap (..), Strength (..), Trace (..), Unfold (..))
 import Control.Exception (evaluate)
@@ -25,6 +27,7 @@ import Data.IORef (modifyIORef', newIORef, readIORef)
 import Data.List.NonEmpty (toList)
 import Data.Maybe (isNothing)
 import Data.These (These (..), these)
+import Example.BodyZoo (Q (..), SomeQ (..), YBody, ZBody, fuseQ, mealyToKnot, mooreToKnot, opticToQ, sealQ, traceToMoore)
 import System.Timeout (timeout)
 import Prelude hiding (id, (.))
 
@@ -39,45 +42,46 @@ import Prelude hiding (id, (.))
 -- The fully lawful witness: the register. The channel holds nothing but
 -- the last input, the observation is the identity.
 regW :: Moore (,) Int (->) Int Int
-regW = Body id snd Const
+regW = Moore id snd id
 
 -- GetPut counterexample: the accumulator remembers. Its channel carries
 -- history the view never shows, so feeding the view back doubles.
 accW :: Moore (,) Int (->) Int Int
-accW = Body id (uncurry (+)) Const
+accW = Moore id (uncurry (+)) id
 
 -- PutGet counterexample: the observation ignores the input entirely.
 constW :: Moore (,) Int (->) Int Int
-constW = Body id fst (const (Const 0))
+constW = Moore id fst (const 0)
 
 -- PutPut counterexample: the update depends on history. A commit already
 -- applied cannot be undone by the next input alone.
 cntW :: Moore (,) Int (->) Int Int
-cntW = Body id (\(s, _) -> s + 1) Const
+cntW = Moore id (\(s, _) -> s + 1) id
 
 getPut :: (Eq ch) => Moore (,) ch (->) i i -> ch -> Bool
-getPut (Body _ w o) s = w (s, unConst (o s)) == s
+getPut (Moore _ c e) s = c (s, e s) == s
 
 -- PutGet only typechecks at a homogeneous focus: emit (commit (s, i))
 -- has type o, and the law compares it against i.
 putGet :: (Eq i) => Moore (,) ch (->) i i -> ch -> i -> Bool
-putGet (Body _ w o) s i = unConst (o (w (s, i))) == i
+putGet (Moore _ c e) s i = e (c (s, i)) == i
 
 putPut :: (Eq ch) => Moore (,) ch (->) i o -> ch -> i -> i -> Bool
-putPut (Body _ w _) s i j = w (w (s, i), j) == w (s, j)
+putPut (Moore _ c _) s i j = c (c (s, i), j) == c (s, j)
 
 -- The dictionary round trip: applyLens (bodyAsLens c) is (emit, curry
 -- commit) back again.
 dictOk :: Bool
 dictOk =
   case regW of
-    Body _ k e ->
-      all
-        ( \(s, i) ->
-            fst (applyLens (bodyAsLens regW) s) == unConst (e s)
-              && snd (applyLens (bodyAsLens regW) s) i == k (s, i)
-        )
-        [(s, i) | s <- points, i <- points]
+    Moore _ c e ->
+      let body = Body id c (Const . e)
+       in all
+            ( \(s, i) ->
+                fst (applyLens (bodyAsLens body) s) == e s
+                  && snd (applyLens (bodyAsLens body) s) i == c (s, i)
+            )
+            [(s, i) | s <- points, i <- points]
   where
     points = [-1, 0, 5] :: [Int]
 
@@ -434,19 +438,19 @@ completion = runDone doneBody [3, 5, 7] == [Left 4, Right 5]
 -- That-injection never exercises the These clause.
 
 sumG :: MooreT (,) (->) Int Int
-sumG = MooreT (Body id (uncurry (+)) Const)
+sumG = MooreT (Moore id (uncurry (+)) id)
 
 prodG :: MooreT (,) (->) Int Int
-prodG = MooreT (Body (* 10) (uncurry (*)) Const)
+prodG = MooreT (Moore (* 10) (uncurry (*)) id)
 
 countG :: MooreT (,) (->) Int Int
-countG = MooreT (Body (const 100) (\(c, _) -> c + 1) Const)
+countG = MooreT (Moore (const 100) (\(c, _) -> c + 1) id)
 
 eitherG :: MooreT Either (->) Int Int
-eitherG = MooreT (Body id (either id (+ 1)) (Const . (* 2)))
+eitherG = MooreT (Moore id (either id (+ 1)) (* 2))
 
 theseG :: MooreT These (->) Int Int
-theseG = MooreT (Body id (these id (+ 1) (\c i -> c + i)) Const)
+theseG = MooreT (Moore id (these id (+ 1) (\c i -> c + i)) id)
 
 xs :: [Int]
 xs = [1, 2, 3, 4]
@@ -497,23 +501,23 @@ recentMealy = MealyT (Cell (const []) (Step (\(ns, i) -> (i : ns, take 3 (i : ns
 -- channel type differs from the output type, so a swapped-leg fmap cannot
 -- type here — the functor witnesses run where a leg swap cannot.
 meanM :: MooreT (,) (->) Int Int
-meanM = MooreT (Body (\a -> (1, a)) (\((n, s), a) -> (n + 1, s + a)) (Const . (\(n, s) -> s `div` n)))
+meanM = MooreT (Moore (\a -> (1, a)) (\((n, s), a) -> (n + 1, s + a)) (\(n, s) -> s `div` n))
 
 -- | Tick counter: channel Int, the view the tick count.
 cntM :: MooreT (,) (->) Int Int
-cntM = MooreT (Body (const 0) (\(s, _) -> s + 1) Const)
+cntM = MooreT (Moore (const 0) (\(s, _) -> s + 1) id)
 
 -- | Newest-first collector: channel [Int], distinct from cntM's channel, so
 -- crossed (ch1, ch2) wiring in the applicative and tensor products is a
 -- type error rather than a silent swap; a crossed observation still shows
 -- in the run.
 colM :: MooreT (,) (->) Int [Int]
-colM = MooreT (Body (: []) (\(s, a) -> a : s) Const)
+colM = MooreT (Moore (: []) (\(s, a) -> a : s) id)
 
 -- | View-bump machine for the strength witness: the channel is the last
 -- input, the view adds 100.
 bumpM :: MooreT (,) (->) Int Int
-bumpM = MooreT (Body id snd (Const . (+ 100)))
+bumpM = MooreT (Moore id snd (+ 100))
 
 -- | Left-nested product of the counter and collector for the associator
 -- round trip.
@@ -532,44 +536,44 @@ sideXs = [(1, (10, 100)), (2, (20, 200)), (3, (30, 300)), (4, (40, 400))]
 -- the machine counterpart of the cartesian @(->)@ 'trace' powers example.
 -- Guards the Trace productivity clause: a strict knot tie diverges here.
 powersBody :: MooreT (,) (->) ([Integer], ()) ([Integer], [Integer])
-powersBody = MooreT (Body (\(ns, ()) -> 1 : map (* 2) ns) (\(s, (_, ())) -> s) (Const . (\s -> (s, take 5 s))))
+powersBody = MooreT (Moore (\(ns, ()) -> 1 : map (* 2) ns) (\(s, (_, ())) -> s) (\s -> (s, take 5 s)))
 
 -- | Strict accumulator body for the divergence witness: init and step are
 -- strict in the feedback channel, so the lazy knot is circular and the run
 -- never terminates. Guards the Trace non-strictness clause, modelled on the
 -- Pullback trace-divergence oracle.
 strictBody :: MooreT (,) (->) (Int, Int) (Int, Int)
-strictBody = MooreT (Body (uncurry (+)) (\(s, (fb, x)) -> s + fb + x) (Const . (\s -> (s, s))))
+strictBody = MooreT (Moore (uncurry (+)) (\(s, (fb, x)) -> s + fb + x) (\s -> (s, s)))
 
 -- Input-list elimination at the inclusive tensor, full injection: every
 -- step feeds These c i, where scanT's That-injection is memoryless on the
 -- carrier. Modelled on scanT, pattern-matching These directly.
 scanBoth :: MooreT These (->) i o -> [i] -> [o]
-scanBoth (MooreT (Body j k e)) = \case
+scanBoth (MooreT (Moore i c e)) = \case
   [] -> []
-  (i : is) -> let c = j i in unConst (e c) : go c is
+  (input : rest) -> let channel = i input in e channel : go channel rest
   where
     go _ [] = []
-    go c (i : is) = let c' = k (These c i) in unConst (e c') : go c' is
+    go channel (input : rest) = let channel' = c (These channel input) in e channel' : go channel' rest
 
 scanTheseRun :: Moore (,) s (->) a b -> [a] -> [b]
-scanTheseRun (Body c k o) = \case
+scanTheseRun (Moore i c e) = \case
   [] -> []
   (a : as) -> toList (unfold gen (Nothing, a, as))
   where
     gen (ms, a, rest) =
       let s' = case ms of
-            Nothing -> c a
-            Just s -> k (s, a)
+            Nothing -> i a
+            Just s -> c (s, a)
        in case rest of
-            [] -> That (unConst (o s'))
-            (a' : rest') -> These (Just s', a', rest') (unConst (o s'))
+            [] -> That (e s')
+            (a' : rest') -> These (Just s', a', rest') (e s')
 
 sumRun :: Moore (,) Int (->) Int Int
-sumRun = Body id (uncurry (+)) Const
+sumRun = Moore id (uncurry (+)) id
 
 meanRun :: Moore (,) (Int, Int) (->) Int Int
-meanRun = Body (\a -> (1, a)) (\((n, s), a) -> (n + 1, s + a)) (Const . (\(n, s) -> s `div` n))
+meanRun = Moore (\a -> (1, a)) (\((n, s), a) -> (n + 1, s + a)) (\(n, s) -> s `div` n)
 
 -- mergeNat naturality: mergeNat . tensor f f == f . mergeNat at f = (+ 1).
 natPair :: Bool
@@ -790,13 +794,12 @@ machineTopic verbosity = do
       checkV verbosity "traceToMoore on a base arrow runs as the arrow" $
         scan (traceToMoore (S.Lift (+ 1) :: FreeTrace (,) (->) Int Int)) xs == [2, 3, 4, 5],
       checkV verbosity "mooreToKnot on a memoryless Moore matches the one-tick output" $
-        S.run (mooreToKnot (MooreT (Body (const 0) snd (Const . (* 2)) :: Moore (,) Int (->) Int Int))) 5 == 10,
+        S.run (mooreToKnot (MooreT (Moore (const 0) snd (* 2) :: Moore (,) Int (->) Int Int))) 5 == 10,
       checkV verbosity "mealyToKnot on a productive body ties a constant-input knot" $
         S.run (mealyToKnot recentMealy) 7 == [7, 7, 7]
     ]
   where
     points = [-1, 0, 5] :: [Int]
-
 
 main :: IO ()
 main = do

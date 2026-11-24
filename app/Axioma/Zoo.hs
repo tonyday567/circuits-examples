@@ -33,11 +33,10 @@ module Axioma.Zoo
 where
 
 import Axioma.Common (Verbosity (..), checkV)
+import Circuit.Body (Body (Body), LensBody (..))
 import Circuit.Category (K (..))
-import Circuit.Machine (Body (Body))
 import Circuit.Tensor (Const (..))
 import Control.Monad (when)
-import Example.BodyZoo (LensBody (..))
 import Example.BodyZoo.ReplZoo (Ghci, Lsp)
 import Prelude
 
