@@ -33,9 +33,8 @@ module Axioma.Zoo
 where
 
 import Axioma.Common (Verbosity (..), checkV)
-import Circuit.Body (Body (Body), LensBody (..))
+import Circuit.Channel (Channel (..), LensBody (..))
 import Circuit.Category (K (..))
-import Circuit.Tensor (Const (..))
 import Control.Monad (when)
 import Example.BodyZoo.ReplZoo (Ghci, Lsp)
 import Prelude
@@ -127,15 +126,15 @@ frameOf :: String -> String
 frameOf "quit" = "<exited>"
 frameOf cmd = "=> " <> cmd
 
--- | @Ghci s i o = Body (,) Const s s (K IO) i o@ — birth from the first input,
--- an input-dependent commit, a post-commit response.
+-- | @Ghci s i o@ pairs birth from the first input with a recurrent Moore
+-- channel: an input-dependent commit and a post-commit response.
 ghci :: Ghci Sess String String
-ghci = Body ini com emi
+ghci = (ini, Channel com emi)
   where
     -- the config lives in the channel: a session cannot exist before its config
     ini = K \cfg -> pure (cfg, ["<spawned " <> cfg <> ">"])
     com = K \((cfg, fr), cmd) -> pure (cfg, fr <> [frameOf cmd])
-    emi = K \(_, fr) -> pure (Const (newest fr))
+    emi = K \(_, fr) -> pure ((), newest fr)
 
 data Order = Post | Pre
 
@@ -146,15 +145,15 @@ driveWith order cfg cmds = do
   ch0 <- runK ini cfg
   go ch0 cmds
   where
-    Body ini com emi = ghci
+    (ini, Channel com emi) = ghci
     go _ [] = pure []
     go ch (c : cs) = case order of
       Post -> do
         ch' <- runK com (ch, c)
-        Const o <- runK emi ch'
+        o <- snd <$> runK emi ch'
         ((o, snd ch') :) <$> go ch' cs
       Pre -> do
-        Const o <- runK emi ch
+        o <- snd <$> runK emi ch
         ch' <- runK com (ch, c)
         ((o, snd ch') :) <$> go ch' cs
 
@@ -184,7 +183,7 @@ ghciTopic verbosity = do
       checkV verbosity "the pre-commit order reproduces the LSP shift on the same input" $
         [o | (o, _) <- lagging] == ["<spawned cfg-a>", "=> 1+1", "=> :info"],
       -- the whole-row falsifier, carried from the row this one replaces: the LSP
-      -- lag identity does not hold for a @Body@-shaped row. Stated as a
+      -- lag identity does not hold for a Moore-shaped row. Stated as a
       -- negative claim over the two streams the same commands produce.
       checkV verbosity "the LSP lag identity does not hold for this row" $
         reports /= [o | (o, _) <- lagging]

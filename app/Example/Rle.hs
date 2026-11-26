@@ -7,7 +7,7 @@
 -- RLE is the smallest machine whose answer lands at end-of-input: one run is
 -- open at a time, an emit happens when the run closes, and the final run is
 -- flushed only by a closing tick. The machine below is the card's shape —
--- a 'Body' whose target grammar is @Maybe :. (,)@, so a tick either emits
+-- a 'Body' whose output shape is @Emit ch o@, so a tick either emits
 -- nothing (the run is still open) or emits one completed run and clears the
 -- pending slot. The driver calls the machine's own 'commit' and 'emit' legs;
 -- the mutants are other legs, not a second implementation beside it.
@@ -26,8 +26,7 @@
 -- in every report.
 module Main (main) where
 
-import Circuit.Body (Body (..))
-import Circuit.Traced ((:.) (..))
+import Circuit.Channel (Body, Channel (..))
 import Control.Monad (when)
 import Data.Char (chr, ord)
 import Data.List (group)
@@ -46,18 +45,22 @@ type Run = (Int, Int)
 -- | The channel: the completed run awaiting its emit, and the open run.
 type Ch = (Maybe Run, Run)
 
+newtype Emit ch o = Emit {runEmit :: Maybe (ch, o)}
+
 data Mutant = NoMutant | NoClose | LeExtend | DoubleClose
   deriving (Eq, Show)
 
--- | The card's shape, at @(->)@: @Body (,) (Maybe :. (,)) ch ch (->) Int (Int, Int)@.
--- The commit leg closes a run and opens the next; the emit leg hands back one
--- completed run and clears the pending slot.
-rleWith :: Mutant -> Body (,) (Maybe :. (,)) Ch Ch (->) Int (Int, Int)
+-- | The card's shape, at @(->)@: a separate initial function and
+-- @Body (,) Emit ch ch (->) Int (Int, Int)@. The commit leg closes a run and
+-- opens the next; the emit leg hands back one completed run and clears the
+-- pending slot.
+rleWith :: Mutant -> (Int -> Ch, Body (,) Emit Ch Ch (->) Int (Int, Int))
 rleWith m =
-  Body
-    (\t -> (Nothing, (t, 1)))
-    (uncurry (advanceWith m))
-    (\(p, open) -> Nest (emitCh (p, open)))
+  ( \t -> (Nothing, (t, 1)),
+    Channel
+      (uncurry (advanceWith m))
+      (\(p, open) -> Emit (emitCh (p, open)))
+  )
 
 -- | Extend the open run, or close it and start the next. The boundary is
 -- equality: a run ends when the token changes, and @<=@ would extend across a
@@ -85,25 +88,24 @@ close (_, open) = (Just open, open)
 -- ---------------------------------------------------------------------------
 
 -- | Drive the machine by hand: commit per token, emit whatever the commit
--- closed, then one closing tick. The runner lane cannot do this —
--- 'Circuit.Machine.scan' and @fold@ take a 'Circuit.Machine.MooreT' and a list
--- and send no end marker.
+-- closed, then one closing tick. The canonical runners emit the initial
+-- channel and each commit result, and send no end marker.
 encodeWith :: Mutant -> String -> [Run]
 encodeWith m s = case map ord s of
   [] -> []
   (t : ts) -> go (initLeg t) ts
   where
     -- the machine's own legs, at (->)
-    Body initLeg commitLeg emitLeg = rleWith m
+    (initLeg, Channel commitLeg emitLeg) = rleWith m
     go c [] = case flush (close c) of
       Just (_, r) -> if m == DoubleClose then [r, r] else [r]
       Nothing -> []
     go c (i : is) =
       let c' = commitLeg (c, i)
-       in case unNest (emitLeg c') of
+       in case runEmit (emitLeg c') of
             Just (c'', r) -> r : go c'' is
             Nothing -> go c' is
-    flush c = if m == NoClose then Nothing else unNest (emitLeg c)
+    flush c = if m == NoClose then Nothing else runEmit (emitLeg c)
 
 -- | Every run back to its characters. Total by construction, so the roundtrip
 -- is the only claim that needs a file.

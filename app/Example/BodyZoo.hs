@@ -1,10 +1,11 @@
 {-# LANGUAGE DuplicateRecordFields #-}
 {-# LANGUAGE ExistentialQuantification #-}
+{-# LANGUAGE ScopedTypeVariables #-}
 
 -- | Explicit two-junction plumbing and cross-lane machine bridges.
 --
--- The body factorisations and lens conversions live in "Circuit.Body";
--- Moore and Mealy machines live in "Circuit.Machine". This module keeps 'Q'
+-- The body factorisations and lens conversions live in "Circuit.Channel";
+-- Moore and Mealy machines live in "Circuit.Channel". This module keeps 'Q'
 -- as the named-junction companion to 'OpticBody', together with 'fuseQ',
 -- 'sealQ', and the Moore/Mealy bridges to free traced syntax.
 module Example.BodyZoo
@@ -22,18 +23,16 @@ module Example.BodyZoo
   )
 where
 
-import Circuit.Body (OpticBody (..))
+import Circuit.Channel (Channel (..), Moore, OpticBody (..), Step (..))
 import Circuit.Category (Category (..), (.>))
-import Circuit.Machine (MealyT (..), Moore (..), MooreT (..))
-import Circuit.Step (Cell (..), Step (..))
-import Circuit.Syntax (evalInto)
+import Circuit.Syntax qualified as S
 import Circuit.Tensor (SemiTensor (..), Symmetric (..), innerSwap)
 import Circuit.Trace (FreeTrace, Knot (..))
 import Circuit.Traced (OuterSwap (..))
 import Prelude hiding (id, (.))
 
 -- $setup
--- >>> import Circuit.Machine (scan)
+-- >>> import Circuit.Channel (scanM)
 -- >>> import qualified Circuit.Syntax as S
 
 -- | The raw two-leg object: one leg emits from a scalar into a tensored
@@ -54,8 +53,8 @@ type YBody t t' ch ch' m m' arr i o = Q t t' ch ch' m m' arr i o
 -- | Z: the map is the boundary, the channel junction internal.
 type ZBody t t' ch ch' m m' arr i o = Q t' t m' m ch' ch arr i o
 
--- | 'Body' as Q: both scalars are the post-commit channel @ch'@. The seed
--- ('Body.init') sits outside the shape.
+-- | 'Body' as Q: both scalars are the post-commit channel @ch'@. Any initial
+-- channel arrow sits outside the shape.
 type BodyQ t t' ch ch' arr i o = Q t' t ch' ch' ch' ch arr i o
 
 -- | 'Q' with both junction slots sealed to one existential type.
@@ -79,29 +78,29 @@ sealQ (Q e ab) = OpticBody e ab
 opticToQ :: OpticBody t a a' arr i o -> SomeQ t a a' arr i o
 opticToQ (OpticBody e ab) = SomeQ (Q e ab)
 
--- | A sealed Mealy machine is a 'Knot' plus a seed leg. Dropping the seed
--- gives the knot body; the channel type is the machine's hidden channel.
+-- | A fused Mealy step is already a 'Knot' body; the runner's seed is not part
+-- of that conversion.
 --
--- >>> let win = Cell (const []) (Step (\(ns, i) -> (i : ns, take 3 (i : ns))))
--- >>> S.run (mealyToKnot (MealyT win :: MealyT (,) (->) Int [Int])) 7
+-- >>> let win = Step (\(ns, i) -> (i : ns, take 3 (i : ns)))
+-- >>> S.run (mealyToKnot win) 7
 -- [7,7,7]
-mealyToKnot :: MealyT t arr i o -> Knot t arr i o
-mealyToKnot (MealyT (Cell _ (Step f))) = Knot f
+mealyToKnot :: Step t t ch ch arr i o -> Knot t arr i o
+mealyToKnot (Step f) = Knot f
 
 -- | A cartesian Moore machine factors into a Mealy-style step by exposing
--- the freshly written channel alongside the output. The initial 'init' leg
+-- the freshly written channel alongside the output. The initial channel
 -- belongs to the runner.
 --
--- >>> let double = MooreT (Moore (const 0) (\(_, i) -> i) (* 2))
+-- >>> let double = Channel (\(_, i) -> i) (\i -> ((), i * 2)) :: Moore (,) Int (->) Int Int
 -- >>> S.run (mooreToKnot double) 5
 -- 10
-mooreToKnot :: MooreT (,) (->) i o -> Knot (,) (->) i o
-mooreToKnot (MooreT (Moore _ c e)) = Knot (\(s, i) -> (c (s, i), e (c (s, i))))
+mooreToKnot :: Moore (,) ch (->) i o -> Knot (,) (->) i o
+mooreToKnot (Channel c e) = Knot (\(s, i) -> let s' = c (s, i) in (s', snd (e s')))
 
--- | Fold free traced syntax into 'MooreT (,) (->)': a base arrow becomes a
--- Moore machine whose state is the input, overwritten each tick.
+-- | Fold free traced syntax into a visible-channel 'Moore': a base arrow
+-- becomes a machine whose channel is the latest input.
 --
--- >>> scan (traceToMoore (S.Lift (+ 1) :: FreeTrace (,) (->) Int Int)) [1, 2, 3]
--- [2,3,4]
-traceToMoore :: FreeTrace (,) (->) a b -> MooreT (,) (->) a b
-traceToMoore = evalInto (\f -> MooreT (Moore id snd f))
+-- >>> scanM 0 (traceToMoore (S.Lift (+ 1) :: FreeTrace (,) (->) Int Int)) [1, 2, 3]
+-- [0,2,3,4]
+traceToMoore :: forall a b. FreeTrace (,) (->) a b -> Moore (,) a (->) a b
+traceToMoore t = Channel (\(_, i) -> i) (\i -> ((), S.run (S.evalInto Arr t :: Knot (,) (->) a b) i))

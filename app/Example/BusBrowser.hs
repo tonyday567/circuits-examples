@@ -17,7 +17,8 @@ module Example.BusBrowser
 where
 
 import Chart
-import Circuit.Machine (Moore (..))
+import Circuit.Channel (Channel (..))
+import Circuit.Channel (Moore)
 import Circuit.Parser.Framing (decodeRow)
 import Circuit.Post qualified as CircuitPost
 import Circuit.Shared (Stamped (..))
@@ -105,14 +106,14 @@ emptyBoard :: BoardState
 emptyBoard = BoardState [] (Just "Waiting for bus status…")
 
 boardBody :: Moore (,) BoardState (->) (Either Text [SeatView]) BoardState
-boardBody = Moore (updateBoard emptyBoard) (uncurry updateBoard) id
+boardBody = Channel (uncurry updateBoard) ((),)
 
 updateBoard :: BoardState -> Either Text [SeatView] -> BoardState
 updateBoard _ (Right seats) = BoardState seats Nothing
 updateBoard previous (Left message) = previous {boardMessage = Just message}
 
 tickBoard :: BoardState -> Either Text [SeatView] -> BoardState
-tickBoard state snapshot = emit boardBody (commit boardBody (state, snapshot))
+tickBoard state snapshot = snd (emit boardBody (commit boardBody (state, snapshot)))
 
 parseStatus :: Text -> Either Text [SeatStatus]
 parseStatus input = go (T.lines input)

@@ -18,10 +18,8 @@ module Example.BodyZoo.ReplZoo
   )
 where
 
-import Circuit.Body (Body, LensBody, Poles, ProfunctorBody, TheseBody)
+import Circuit.Channel (LensBody, Moore, Poles, ProfunctorBody, Step, TheseBody)
 import Circuit.Category (K)
-import Circuit.Step (Cell)
-import Circuit.Tensor (Const)
 
 -- | LSP: effectful parallel set/view legs, with diagnostics read from the
 -- tick-start channel. Birth is supplied by the enclosing driver, @set@ folds
@@ -29,13 +27,14 @@ import Circuit.Tensor (Const)
 type Lsp s i d = LensBody (,) s s (K IO) i (Maybe d)
 
 -- | ghci: effectful birth from the first input, an input-dependent commit,
--- and a post-commit response. The response carrier includes operational
--- outcomes such as process exit as content.
-type Ghci s i o = Body (,) Const s s (K IO) i o
+-- and a post-commit response. The initial arrow is separate from the recurrent
+-- Moore channel. The response carrier includes operational outcomes such as
+-- process exit as content.
+type Ghci s i o = (K IO i s, Moore (,) s (K IO) i o)
 
 -- | Cron: effectful channel-only, input-only, and combined legs. Birth is
 -- supplied by the enclosing driver, each firing leg produces its optional
--- event, and 'Circuit.Body.chLeg' gives spontaneous ticks.
+-- event, and 'Circuit.Channel.chLeg' gives spontaneous ticks.
 type Cron s i e = TheseBody (,) s s (K IO) i (Maybe e)
 
 -- | Echo: a pure memoryless machine whose channel is the current input.
@@ -49,7 +48,7 @@ type Echo i = Poles i (->) i (Maybe i)
 -- and every full tick takes a request.
 type BuildRunner s r o = ProfunctorBody (,) s s (K IO) r (Maybe o)
 
--- | Replay: a pure unit seed plus one fused input-dependent step. The fused
+-- | Replay: an explicit seed plus one fused input-dependent step. The fused
 -- result carries the fresh channel and optional event together, with one tick
 -- per replay input.
-type Replay s i e = Cell (,) (,) s s (->) i (Maybe e)
+type Replay s i e = (s, Step (,) (,) s s (->) i (Maybe e))

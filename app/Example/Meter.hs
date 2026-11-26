@@ -12,10 +12,9 @@ module Example.Meter
   )
 where
 
-import Circuit.Body (Body (..))
+import Circuit.Channel (Channel (..))
 import Circuit.Category (K (..))
 import Circuit.Meter (Meter, nShot)
-import Circuit.Tensor (Const (..))
 import Data.Int (Int64)
 import Data.Monoid (Sum (..))
 import Data.Semigroup (First (..), Last (..))
@@ -27,10 +26,11 @@ import Prelude hiding (init)
 -- | Count inputs and combine each result into the caller-selected semigroup.
 count :: (Monad m, Semigroup b) => (a -> b) -> Meter m (Sum Int, b) a (Sum Int, b)
 count f =
-  Body
-    (K \a -> pure (1, f a))
-    (K \(ch, a) -> pure (ch <> (1, f a)))
-    (K (pure . Const))
+  ( K \a -> pure (1, f a),
+    Channel
+      (K \(ch, a) -> pure (ch <> (1, f a)))
+      (K \ch -> pure ((), ch))
+  )
 
 convergenceFailure :: Int64 -> Either o Text
 convergenceFailure n = Right (Text.pack ("function did not converge after " <> show n <> " iterations"))
@@ -39,7 +39,7 @@ convergenceFailure n = Right (Text.pack ("function did not converge after " <> s
 -- out. Init counts as the first iteration. Success emits once; exhaustion does
 -- not emit. This textual failure is example vocabulary, not a core error API.
 converge :: (Monad m) => Int64 -> (ch -> Bool) -> Meter m ch a o -> [a] -> m (Either o Text)
-converge fuel predicate (Body (K j) (K k) (K e)) inputs
+converge fuel predicate (K j, Channel (K k) (K e)) inputs
   | fuel <= 0 = pure (convergenceFailure 0)
   | otherwise = case inputs of
       [] -> pure (convergenceFailure 0)
@@ -50,7 +50,7 @@ converge fuel predicate (Body (K j) (K k) (K e)) inputs
           else continue 1 ch rest
   where
     success ch = do
-      Const o <- e ch
+      o <- snd <$> e ch
       pure (Left o)
     continue n ch as
       | n >= fuel = pure (convergenceFailure n)

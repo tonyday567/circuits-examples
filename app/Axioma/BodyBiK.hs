@@ -14,27 +14,25 @@ module Axioma.BodyBiK
 where
 
 import Axioma.Common (Verbosity (..), checkV)
-import Circuit.Body (Body (..), bodyBiK)
-import Circuit.Category (BiK (..), id, (.))
+import Circuit.Channel (Body, Channel (..), bodyBiK)
+import Circuit.Category (BiK (..), (.))
 import Control.Monad (when)
 import Prelude hiding (id, (.))
 
 -- | The @Either@ row: the first stage's emit returns @Left@, so the composite
--- stops there. 'Body.init' is unused by the bridge — 'bodyBiK' reads only the
--- commit and emit legs.
+-- stops there. 'bodyBiK' reads only the commit and emit legs.
 jermaineEitherOk :: Bool
 jermaineEitherOk =
   runBiK (stageTwo . stageOne) (5, 0) == Left 6
   where
     stageOne =
       bodyBiK
-        ( Body
-            id
+        ( Channel
             (\(s, _) -> s + 1)
-            (\s -> Left s) ::
+            Left ::
             Body (,) Either Int Int (->) Int Int
         )
-    stageTwo = bodyBiK (Body id (\(s, _) -> s * 2) (\s -> Right (s + 100)))
+    stageTwo = bodyBiK (Channel (\(s, _) -> s * 2) (\s -> Right (s + 100)))
 
 bodyBiKTopic :: Verbosity -> IO [Bool]
 bodyBiKTopic verbosity = do
