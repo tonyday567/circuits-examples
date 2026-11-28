@@ -16,7 +16,7 @@ import Circuit.Category (K (..), id, (.))
 import Circuit.Channel (Moore, Step (..), scanM)
 import Circuit.Poly (Lens, applyLens, lens)
 import Circuit.Syntax qualified as S
-import Circuit.Tensor (Const (..), unConst)
+import Circuit.Tensor (Const (..))
 import Circuit.Trace (FreeTrace)
 import Control.Monad (when)
 import Data.Functor.Identity (Identity (..))
@@ -514,7 +514,7 @@ fuseProfunctorBodyK :: Bool
 fuseProfunctorBodyK =
   let pb = ProfunctorBody (K $ \(c, i) -> pure (c + i)) (K $ \c -> pure (c * 10)) (K $ \c -> pure (c + 1)) :: ProfunctorBody (,) Int Int (K Identity) Int Int
       Step (K f) = fuseProfunctorBody pb
-   in unConst (runIdentity (f (3, 4))) == 71
+   in payload (runIdentity (f (3, 4))) == 71
 
 machineTopic :: Verbosity -> IO [Bool]
 machineTopic verbosity = do
