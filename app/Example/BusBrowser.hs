@@ -57,12 +57,12 @@ data Post = Post
 decodePost :: Text -> Either Text Post
 decodePost line = case decodeRow line of
   Left message -> Left message
-  Right (Stamped (timestamp, identity) (CircuitPost.Post sender recipients _ body)) ->
+  Right (Stamped timestamp (CircuitPost.Post identity senders recipients _ body)) ->
     Right
       Post
         { postId = fromIntegral identity,
           postTimestamp = T.pack (formatTime defaultTimeLocale "%Y-%m-%dT%H:%M:%S" timestamp),
-          postFrom = sender,
+          postFrom = T.intercalate "," senders,
           postTo = recipients,
           postBody = body
         }
