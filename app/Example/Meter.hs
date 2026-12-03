@@ -12,8 +12,8 @@ module Example.Meter
   )
 where
 
-import Circuit.Channel (Channel (..))
 import Circuit.Category (K (..))
+import Circuit.Channel (Channel (..))
 import Circuit.Meter (Meter, nShot)
 import Data.Int (Int64)
 import Data.Monoid (Sum (..))

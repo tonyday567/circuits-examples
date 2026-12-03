@@ -17,8 +17,7 @@ module Example.BusBrowser
 where
 
 import Chart
-import Circuit.Channel (Channel (..))
-import Circuit.Channel (Moore)
+import Circuit.Channel (Channel (..), Moore)
 import Circuit.Parser.Framing (decodeRow)
 import Circuit.Post qualified as CircuitPost
 import Circuit.Shared (Stamped (..))
@@ -58,7 +57,7 @@ data Post = Post
 decodePost :: Text -> Either Text Post
 decodePost line = case decodeRow line of
   Left message -> Left message
-  Right (Stamped (timestamp, identity) (CircuitPost.Post sender _ recipients _ body)) ->
+  Right (Stamped (timestamp, identity) (CircuitPost.Post sender recipients _ body)) ->
     Right
       Post
         { postId = fromIntegral identity,
@@ -484,7 +483,7 @@ fixtureStatus =
       "🟣 super (1) post [#178]",
       "    hb: working 2026-11-20T05:24:54Z pid=3559",
       "    cursor: 177",
-      "    log: {\"id\":178,\"ts\":\"2026-11-20T05:26:35\",\"from\":\"coder1\",\"channel\":null,\"to\":[\"super\"],\"thread\":[153],\"body\":\"DONE — allcaps\"}",
+      "    log: {\"id\":178,\"ts\":\"2026-11-20T05:26:35\",\"from\":\"coder1\",\"to\":[\"super\"],\"thread\":[153],\"body\":\"DONE — allcaps\"}",
       "⚫ coder1 (0) post [#179]"
     ]
 

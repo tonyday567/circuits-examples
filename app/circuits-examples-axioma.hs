@@ -23,8 +23,7 @@ oracle = Oracle
 
 oracles :: [Oracle]
 oracles =
-  [ oracle "example-body-zoo" "" Success,
-    oracle "example-bus-browser" "--self-test" Success,
+  [ oracle "example-bus-browser" "--self-test" Success,
     oracle "example-words" "" Success,
     oracle "example-meter" "" Success,
     oracle "example-count" "--shape left" Success,

@@ -146,23 +146,6 @@ executable example-count-law
     circuits,
     containers >=0.6 && <0.9,
 
-executable example-body-zoo
-  import: ghc-options-stanza
-  default-language: GHC2024
-  main-is: Example/BodyZoo/Oracle.hs
-  hs-source-dirs: app
-  other-modules:
-    Axioma.BodyBiK
-    Axioma.Common
-    Axioma.Zoo
-    Example.BodyZoo
-    Example.BodyZoo.ReplZoo
-
-  build-depends:
-    base >=4.20 && <5,
-    circuits ^>=0.3,
-    these >=1.1 && <1.3,
-
 executable example-bus-browser
   import: ghc-options-stanza
   default-language: GHC2024
