@@ -31,6 +31,10 @@ extra-source-files:
   input/rle.txt
   input/thread-edges.tsv
 
+source-repository head
+  type: git
+  location: https://github.com/tonyday567/circuits-examples
+
 common ghc-options-stanza
   ghc-options:
     -Wall
@@ -47,15 +51,14 @@ executable example-words
   main-is: Example/Words.hs
   hs-source-dirs: app
   ghc-options:
-    -O2
     -rtsopts
     -main-is
     Example.Words
 
   build-depends:
     base >=4.20 && <5,
-    circuits,
-    circuits-meter,
+    circuits >=0.3 && <0.4,
+    circuits-meter >=0.1 && <0.2,
     containers >=0.6 && <0.9,
     deepseq >=1.4 && <1.6,
 
@@ -65,15 +68,14 @@ executable example-meter
   main-is: Example/Meter.hs
   hs-source-dirs: app
   ghc-options:
-    -O2
     -rtsopts
     -main-is
     Example.Meter
 
   build-depends:
     base >=4.20 && <5,
-    circuits,
-    circuits-meter,
+    circuits >=0.3 && <0.4,
+    circuits-meter >=0.1 && <0.2,
     text >=2.1 && <2.2,
 
 executable example-count
@@ -82,14 +84,13 @@ executable example-count
   main-is: Example/Count.hs
   hs-source-dirs: app
   ghc-options:
-    -O2
     -rtsopts
     -main-is
     Example.Count
 
   build-depends:
     base >=4.20 && <5,
-    circuits,
+    circuits >=0.3 && <0.4,
     containers >=0.6 && <0.9,
 
 executable example-rle
@@ -98,12 +99,11 @@ executable example-rle
   main-is: Example/Rle.hs
   hs-source-dirs: app
   ghc-options:
-    -O2
     -rtsopts
 
   build-depends:
     base >=4.20 && <5,
-    circuits,
+    circuits >=0.3 && <0.4,
 
 executable example-divmod
   import: ghc-options-stanza
@@ -111,12 +111,11 @@ executable example-divmod
   main-is: Example/DivMod.hs
   hs-source-dirs: app
   ghc-options:
-    -O2
     -rtsopts
 
   build-depends:
     base >=4.20 && <5,
-    circuits,
+    circuits >=0.3 && <0.4,
 
 executable example-reach
   import: ghc-options-stanza
@@ -124,12 +123,11 @@ executable example-reach
   main-is: Example/Reach.hs
   hs-source-dirs: app
   ghc-options:
-    -O2
     -rtsopts
 
   build-depends:
     base >=4.20 && <5,
-    circuits,
+    circuits >=0.3 && <0.4,
 
 executable example-count-law
   import: ghc-options-stanza
@@ -138,12 +136,11 @@ executable example-count-law
   hs-source-dirs: app
   other-modules: Example.Count
   ghc-options:
-    -O2
     -rtsopts
 
   build-depends:
     base >=4.20 && <5,
-    circuits,
+    circuits >=0.3 && <0.4,
     containers >=0.6 && <0.9,
 
 executable example-bus-browser
@@ -152,7 +149,6 @@ executable example-bus-browser
   main-is: Example/BusBrowser.hs
   hs-source-dirs: app
   ghc-options:
-    -O2
     -rtsopts
     -threaded
     -with-rtsopts=-N
@@ -178,6 +174,5 @@ executable circuits-examples-axioma
   default-language: GHC2024
   main-is: circuits-examples-axioma.hs
   hs-source-dirs: app
-  ghc-options: -O2
   build-depends:
     base >=4.20 && <5
