@@ -20,7 +20,6 @@ import Chart
 import Circuit.Channel (Channel (..), Moore)
 import Circuit.Parser.Framing (decodeRow)
 import Circuit.Post qualified as CircuitPost
-import Circuit.Shared (Stamped (..))
 import Control.Concurrent (threadDelay)
 import Control.Concurrent.Async (async)
 import Control.Monad (forM, forever, unless)
@@ -57,7 +56,7 @@ data Post = Post
 decodePost :: Text -> Either Text Post
 decodePost line = case decodeRow line of
   Left message -> Left message
-  Right (Stamped timestamp (CircuitPost.Post identity senders recipients _ body)) ->
+  Right (timestamp, CircuitPost.Post identity senders recipients _ body) ->
     Right
       Post
         { postId = fromIntegral identity,
