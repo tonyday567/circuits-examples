@@ -482,7 +482,7 @@ fixtureStatus =
       "🟣 super (1) post [#178]",
       "    hb: working 2026-11-20T05:24:54Z pid=3559",
       "    cursor: 177",
-      "    log: {\"id\":178,\"ts\":\"2026-11-20T05:26:35\",\"from\":\"coder1\",\"to\":[\"super\"],\"thread\":[153],\"body\":\"DONE — allcaps\"}",
+      "    log: {\"id\":178,\"ts\":\"2026-11-20T05:26:35\",\"from\":\"coder1\",\"to\":[\"super\"],\"edge\":[153],\"post\":\"DONE — allcaps\"}",
       "⚫ coder1 (0) post [#179]"
     ]
 
