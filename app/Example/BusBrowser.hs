@@ -56,7 +56,7 @@ data Post = Post
 decodePost :: Text -> Either Text Post
 decodePost line = case decodeRow line of
   Left message -> Left message
-  Right (timestamp, CircuitPost.Post identity senders recipients _ body) ->
+  Right (timestamp, CircuitPost.Post senders recipients identity _ body) ->
     Right
       Post
         { postId = fromIntegral identity,
