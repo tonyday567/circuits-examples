@@ -2,10 +2,15 @@ packages:
   circuits-examples.cabal
   ../chart-svg/chart-svg.cabal
   ../circuits/circuits.cabal
+  ../circuits-diff/circuits-diff.cabal
   ../circuits-mat/circuits-mat.cabal
   ../circuits-meter/circuits-meter.cabal
   ../circuits-parser/circuits-parser.cabal
+  ../circuits-prob/circuits-prob.cabal
+  ../circuits-rel/circuits-rel.cabal
+  ../circuits-stats/circuits-stats.cabal
   ../formatn/formatn.cabal
+  ../free-agent/free-agent.cabal
   ../harpie/harpie.cabal
   ../markup-parse/markup-parse.cabal
   ../numhask/numhask.cabal

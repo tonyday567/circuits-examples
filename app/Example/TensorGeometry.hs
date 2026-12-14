@@ -17,14 +17,13 @@ module Main (main) where
 import Circuit.Mat (Finite (..), runMat)
 import Circuit.Mat.Field (luM)
 import Circuit.Mat.Harpie (fromF, matF)
-import Data.List (nub, sortBy)
 import Data.List.NonEmpty (NonEmpty (..))
-import Data.Ord (comparing)
 import GHC.TypeNats (KnownNat, type (+))
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
-import NumHask.Space.Point (Point (..), crossP)
+import NumHask.Space.Convex (meanWidthPlanar)
+import NumHask.Space.Point (Point (..))
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
 import System.IO (hPutStrLn, stderr)
@@ -127,38 +126,10 @@ factors :: Placement -> [(NonEmpty (Point Double), Int)]
 factors p = [(xyReaders p, 2), (ywReaders p, 4)]
 
 sharedCost :: NonEmpty (Point Double) -> Int -> Double
-sharedCost readers d = halfPerimeter readers * logBase 2 (fromIntegral d)
+sharedCost readers d = meanWidthPlanar readers * logBase 2 (fromIntegral d)
 
 networkCost :: [(NonEmpty (Point Double), Int)] -> Double
 networkCost = sum . map (uncurry sharedCost)
-
-halfPerimeter :: NonEmpty (Point Double) -> Double
-halfPerimeter readers =
-  case convexHull readers of
-    [] -> 0
-    [_] -> 0
-    [a, b] -> magnitude (b - a)
-    hull -> sum (zipWith (\a b -> magnitude (b - a)) hull (rotate hull)) / 2
-
-rotate :: [a] -> [a]
-rotate [] = []
-rotate (x : xs) = xs ++ [x]
-
-convexHull :: NonEmpty (Point Double) -> [Point Double]
-convexHull readers
-  | length unique <= 1 = unique
-  | otherwise = dropLast (build unique) ++ dropLast (build (reverse unique))
-  where
-    unique = nub (sortBy (comparing (\(Point x y) -> (x, y))) (toList readers))
-    build = foldl' add []
-    add hull p =
-      case hull of
-        q : r : rest
-          | crossP (q - r) (p - q) <= 0 -> add (r : rest) p
-        _ -> p : hull
-    dropLast [] = []
-    dropLast [_] = []
-    dropLast (x : xs) = x : dropLast xs
 
 near :: Double -> Double -> Bool
 near x y = abs (x - y) < 1e-10

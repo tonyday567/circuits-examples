@@ -18,7 +18,6 @@ where
 
 import Chart
 import Circuit.Channel (Channel (..), Moore)
-import Circuit.Parser.Framing (decodeRow)
 import Circuit.Post qualified as CircuitPost
 import Control.Concurrent (threadDelay)
 import Control.Concurrent.Async (async)
@@ -33,6 +32,7 @@ import Data.Text qualified as T
 import Data.Text.Encoding qualified as TE
 import Data.Text.IO qualified as TIO
 import Data.Time (ZonedTime, defaultTimeLocale, formatTime, getZonedTime)
+import FreeAgent.Bus (decodeRow)
 import Prettychart.Server (ChartServerConfig (..), startChartServerPush)
 import System.Directory (doesDirectoryExist, getHomeDirectory, listDirectory)
 import System.Environment (getArgs)

@@ -144,7 +144,7 @@ executable example-tensor-geometry
     circuits-mat >=0.1 && <0.2,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
-    numhask-space >=0.13 && <0.14,
+    numhask-space >=0.14 && <0.15,
 
 executable example-euclidean-crossing
   import: ghc-options-stanza
@@ -194,6 +194,7 @@ executable example-bus-browser
     circuits-parser >=0.1 && <0.2,
     directory >=1.3 && <1.4,
     filepath >=1.4 && <1.6,
+    free-agent >=0.1 && <0.2,
     markup-parse >=0.3 && <0.4,
     prettychart >=0.4 && <0.5,
     process >=1.6 && <1.7,
