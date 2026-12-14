@@ -145,7 +145,7 @@ executable example-tensor-geometry
     circuits-spectrum >=0.1 && <0.2,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
-    numhask-space >=0.14 && <0.15,
+    numhask-space >=0.15 && <0.16,
 
 executable example-euclidean-crossing
   import: ghc-options-stanza
