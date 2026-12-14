@@ -40,6 +40,10 @@ oracles =
     oracle "example-divmod" "--mutant le" Failure,
     oracle "example-reach" "" Success,
     oracle "example-reach" "--mutant 6" Failure,
+    oracle "example-tensor-geometry" "" Success,
+    oracle "example-tensor-geometry" "--mutant unshifted" Failure,
+    oracle "example-euclidean-crossing" "" Success,
+    oracle "example-euclidean-crossing" "--mutant noreverse" Failure,
     oracle "example-count-law" "" Success,
     oracle "example-count-law" "--mutant union" Failure,
     oracle "example-count-law" "--mutant keyshard" Failure

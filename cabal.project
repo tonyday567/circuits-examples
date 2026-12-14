@@ -2,6 +2,7 @@ packages:
   circuits-examples.cabal
   ../chart-svg/chart-svg.cabal
   ../circuits/circuits.cabal
+  ../circuits-mat/circuits-mat.cabal
   ../circuits-meter/circuits-meter.cabal
   ../circuits-parser/circuits-parser.cabal
   ../formatn/formatn.cabal

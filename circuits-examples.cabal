@@ -10,9 +10,11 @@ synopsis: circuits examples and their oracles
 description:
   Corpus counting through the bimonoid, run-length encoding through a
   closing tick, integer division as a traced loop, reachability through
-  the span equipment, word counting with labelled pipeline metering, and
-  monoidal meter construction with fuelled convergence. Deterministic
-  examples have exact witnesses and named mutants.
+  the span equipment, word counting with labelled pipeline metering,
+  monoidal meter construction with fuelled convergence, finite shared
+  indices with planar tensor-geometry costs, and integral crossing
+  decompositions. Deterministic examples have exact witnesses and named
+  mutants.
 
 build-type: Simple
 tested-with:
@@ -128,6 +130,35 @@ executable example-reach
   build-depends:
     base >=4.20 && <5,
     circuits >=0.3 && <0.4,
+
+executable example-tensor-geometry
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/TensorGeometry.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-mat >=0.1 && <0.2,
+    harpie >=0.3 && <0.4,
+    numhask >=0.14 && <0.15,
+    numhask-space >=0.13 && <0.14,
+
+executable example-euclidean-crossing
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/EuclideanCrossing.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-mat >=0.1 && <0.2,
+    harpie >=0.3 && <0.4,
+    numhask >=0.14 && <0.15,
 
 executable example-count-law
   import: ghc-options-stanza

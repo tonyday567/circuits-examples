@@ -1,6 +1,6 @@
 # circuits-examples
 
-Six circuits programs with real fixtures and oracles:
+Circuits programs with real fixtures and oracles:
 
 - `example-count` counts the pinned bus-log `from` projection through bimonoid rows, in left-fold, tree, and shard shapes.
 - `example-rle` run-length encodes a real ASCII file through a `Body` machine and an explicit closing tick.
@@ -8,8 +8,10 @@ Six circuits programs with real fixtures and oracles:
 - `example-reach` computes transitive closure over a pinned thread graph through `Circuit.Span.composeS`.
 - `example-words` counts Alice through an open/read/close/format pipeline with labelled time intervals and an enclosing total, then compares lazy, separately forced, and fused function composition.
 - `example-meter` constructs a monoidal counting meter and exercises fuelled convergence. `First` and `Last` select first/latest result retention; `Sum` and lists demonstrate other folds from the same meter.
+- `example-tensor-geometry` evaluates finite shared-index tensors, planar costs, local restrictions and exact cut ranks, including the little Coppersmith–Winograd comparison from *Arithmetic tensor geometry*.
+- `example-euclidean-crossing` checks direct-sum cut ranks and an exact integer crossing identity from *Euclidean geometry in the asymptotic spectrum of tensors*, with separate asymptotic price calculations.
 
-`example-count-law` is an additional oracle, not a seventh example. It checks every count shape against an independent tally and against every other shape on a three-token literal.
+`example-count-law` is an additional oracle rather than another example. It checks every count shape against an independent tally and against every other shape on a three-token literal.
 
 Words is the canonical `Circuit.Meter` pipeline example. Its output includes nondeterministic timings; its oracle checks successful execution.
 
