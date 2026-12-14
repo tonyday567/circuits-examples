@@ -11,6 +11,8 @@ Circuits programs with real fixtures and oracles:
 - `example-tensor-geometry` evaluates finite shared-index tensors, planar costs, local restrictions and exact cut ranks, including the little Coppersmith–Winograd comparison from *Arithmetic tensor geometry*.
 - `example-euclidean-crossing` checks direct-sum cut ranks and an exact integer crossing identity from *Euclidean geometry in the asymptotic spectrum of tensors*, with separate asymptotic price calculations.
 
+The two tensor examples migrate their shared fixed-shape operations, independent Mat restrictions, exact rank certificates and placed prices to the sibling `circuits-spectrum` library. Their entrywise tensors and named mutants remain the migration oracle.
+
 `example-count-law` is an additional oracle rather than another example. It checks every count shape against an independent tally and against every other shape on a three-token literal.
 
 Words is the canonical `Circuit.Meter` pipeline example. Its output includes nondeterministic timings; its oracle checks successful execution.

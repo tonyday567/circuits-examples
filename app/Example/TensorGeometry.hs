@@ -15,14 +15,14 @@
 module Main (main) where
 
 import Circuit.Mat (Finite (..), runMat)
-import Circuit.Mat.Field (luM)
 import Circuit.Mat.Harpie (fromF, matF)
+import Circuit.Spectrum.Price (Wire (..), networkPrice, wirePrice)
+import Circuit.Spectrum.Rank (fullRank)
 import Data.List.NonEmpty (NonEmpty (..))
 import GHC.TypeNats (KnownNat, type (+))
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
-import NumHask.Space.Convex (meanWidthPlanar)
 import NumHask.Space.Point (Point (..))
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
@@ -102,13 +102,8 @@ cwMinor s = S.UnsafeFins [i, bool j 33 (j == zero)]
     i = S.getDimL 0 is
     j = S.getDimL 1 is
 
-fullRank :: forall n. (KnownNat n) => F.Array '[n, n] Double -> Bool
-fullRank a = zero `notElem` F.diag u
-  where
-    (_, _, u) = luM a
-
 cutHasFullRank :: (S.Fins '[32, 32] -> S.Fins '[32, 1024]) -> F.Array '[32, 1024] Int -> Bool
-cutHasFullRank minor = fullRank . fmap fromIntegral . F.backpermute minor
+cutHasFullRank minor = fullRank . fmap (fromIntegral :: Int -> Double) . F.backpermute minor
 
 placement :: Placement
 placement = Placement (Point 0 0) (Point 0.5 (sqrt 3 / 2)) (Point 1 0)
@@ -124,12 +119,6 @@ ywReaders p = siteY p :| [siteW p]
 
 factors :: Placement -> [(NonEmpty (Point Double), Int)]
 factors p = [(xyReaders p, 2), (ywReaders p, 4)]
-
-sharedCost :: NonEmpty (Point Double) -> Int -> Double
-sharedCost readers d = meanWidthPlanar readers * logBase 2 (fromIntegral d)
-
-networkCost :: [(NonEmpty (Point Double), Int)] -> Double
-networkCost = sum . map (uncurry sharedCost)
 
 near :: Double -> Double -> Bool
 near x y = abs (x - y) < 1e-10
@@ -156,7 +145,7 @@ checks mutant = (witnesses, (targetCost, decompositionBound))
           F.expand (*) (F.ident @[2, 2]) (F.ident @[4, 4]) ::
         F.Array '[2, 4, 8] Int
     factorCut = F.reshape @[8, 8] factorTensor
-    factorHasFullRank = fullRank (fmap fromIntegral factorCut)
+    factorHasFullRank = fullRank (fmap (fromIntegral :: Int -> Double) factorCut)
     crossingDimension = S.sizeOf @'[2, 4]
     wire = F.ident @[3, 3] :: F.Array '[3, 3] Int
     shifted =
@@ -170,7 +159,7 @@ checks mutant = (witnesses, (targetCost, decompositionBound))
     shiftedMinor = F.backpermute @[3, 3] minor shifted
       where
         minor s = S.UnsafeFins [S.getDimL 0 (S.fromFins s) + 1, S.getDimL 1 (S.fromFins s) + 1]
-    shiftedHasRank3 = fullRank (fmap fromIntegral shiftedMinor)
+    shiftedHasRank3 = fullRank (fmap (fromIntegral :: Int -> Double) shiftedMinor)
     target = F.ident @[32, 32, 32] :: F.Array '[32, 32, 32] Int
     cw = explicitCW @32 :: F.Array '[32, 32, 32] Int
     reconstructed = cwDecomposition mutant
@@ -178,17 +167,17 @@ checks mutant = (witnesses, (targetCost, decompositionBound))
     cwCuts = [cutX cw, cutW cw, cutY cw]
     targetRanks = cutHasFullRank diagonalMinor <$> targetCuts
     cwRanks = cutHasFullRank cwMinor <$> cwCuts
-    targetCost = sharedCost (triangleReaders placement) 32
+    targetCost = wirePrice (Wire (triangleReaders placement) 32)
     decompositionBound = logBase 2 31 + 1.5 * logBase 2 3
     scaled = Placement (siteX placement |* 2) (siteW placement |* 2) (siteY placement |* 2)
     witnesses =
       [ Check "binary diagonal flattens to identity" (binaryMatrix == F.array @[2, 2] [1, 0, 0, 1]),
         Check "binary identity agrees with Circuit.Mat" matAgreement,
         Check "triangle diagonal has exactly two unit entries" (length (filter (== 1) triangleValues) == 2 && all (`elem` [0, 1]) triangleValues),
-        Check "unit triangle cost is 3/2" (near (sharedCost (triangleReaders placement) 2) 1.5),
+        Check "unit triangle cost is 3/2" (near (wirePrice (Wire (triangleReaders placement) 2)) 1.5),
         Check ("shared-index local contraction is exact: " ++ show contracted) (contracted == 383),
-        Check "shared-index costs add" (near (networkCost (factors placement)) 3),
-        Check "dilation scales shared-index cost" (near (networkCost (factors scaled)) 6),
+        Check "shared-index costs add" (near (networkPrice (uncurry Wire <$> factors placement)) 3),
+        Check "dilation scales shared-index cost" (near (networkPrice (uncurry Wire <$> factors scaled)) 6),
         Check ("cut rank multiplies crossing dimensions: " ++ show crossingDimension) (factorHasFullRank && crossingDimension == 8),
         Check "shifted wire has reduced rank" shiftedHasRank3,
         Check "embedding then left inverse recovers wire" (recovered == wire),

@@ -8,6 +8,7 @@ packages:
   ../circuits-parser/circuits-parser.cabal
   ../circuits-prob/circuits-prob.cabal
   ../circuits-rel/circuits-rel.cabal
+  ../circuits-spectrum/circuits-spectrum.cabal
   ../circuits-stats/circuits-stats.cabal
   ../formatn/formatn.cabal
   ../free-agent/free-agent.cabal

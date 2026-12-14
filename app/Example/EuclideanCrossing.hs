@@ -14,8 +14,8 @@
 -- printed separately from these finite witnesses.
 module Main (main) where
 
-import Circuit.Mat.Field (luM)
-import GHC.TypeNats (KnownNat, type (+))
+import Circuit.Spectrum.Rank (certifyRank, geometricMeanRank)
+import Circuit.Spectrum.Tensor (LocalMaps (..), directSum, identityMap, matArray, ordinarySum, restrict)
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
@@ -29,10 +29,6 @@ data Mutant = Exact | NoReverse
 
 data Check = Check String Bool
 
-type family SumShapes s t where
-  SumShapes '[] '[] = '[]
-  SumShapes (n ': ns) (m ': ms) = (n + m) ': SumShapes ns ms
-
 data Coherent = BlockA [Int] | BlockB [Int] | Mixed
   deriving (Eq, Show)
 
@@ -42,26 +38,8 @@ coherent dims is
   | and (zipWith (\(n, _) i -> i >= n) dims is) = BlockB (zipWith (\(n, _) i -> i - n) dims is)
   | otherwise = Mixed
 
--- | Place two tensors in separate local blocks at every site.
-directSum :: forall s t a. (S.KnownNats s, S.KnownNats t, S.KnownNats (SumShapes s t), Additive a) => F.Array s a -> F.Array t a -> F.Array (SumShapes s t) a
-directSum a b = F.tabulate entry
-  where
-    entry s = case coherent (zip (S.valuesOf @s) (S.valuesOf @t)) (S.fromFins s) of
-      BlockA is -> F.index a (S.UnsafeFins is)
-      BlockB is -> F.index b (S.UnsafeFins is)
-      Mixed -> zero
-
 flattenIndex :: [Int] -> [Int] -> Int
 flattenIndex dims is = sum (zipWith (*) is (drop 1 (scanr (*) 1 dims)))
-
-fullRank :: forall n. (KnownNat n) => F.Array '[n, n] Rational -> Bool
-fullRank a = zero `notElem` F.diag u
-  where
-    (_, _, u) = luM a
-
--- | Certify rank r exactly: A=L R, with nonsingular Gram matrices for L and R.
-certify :: forall m r n. (KnownNat m, KnownNat r, KnownNat n, S.KnownNats '[m, n], S.KnownNats '[m, r], S.KnownNats '[r, n]) => F.Array '[m, n] Integer -> F.Array '[m, r] Integer -> F.Array '[r, n] Integer -> Bool
-certify a l r = F.mult l r == a && fullRank (fmap fromInteger (F.mult (F.transpose l) l)) && fullRank (fmap fromInteger (F.mult r (F.transpose r)))
 
 combinations :: Int -> [a] -> [[a]]
 combinations 0 _ = [[]]
@@ -305,24 +283,24 @@ checks mutant = (witnesses, (targetExponent, plusExponent, minusExponent, sharpE
       NoReverse -> zero
     directRanks =
       and
-        [ certify uVerticalCut (F.ident @[2, 2]) (F.ident @[2, 2]),
-          certify vVerticalCut (F.ident @[1, 1]) (F.reshape @[1, 4] (F.ident @[2, 2])),
-          certify directVerticalCut directVerticalLeft directVerticalRight,
-          certify uHorizontalCut (F.reshape @[4, 1] (F.ident @[2, 2])) (F.ident @[1, 1]),
-          certify vHorizontalCut (F.ident @[2, 2]) (F.ident @[2, 2]),
-          certify directHorizontalCut directHorizontalLeft directHorizontalRight
+        [ certifyRank uVerticalCut (F.ident @[2, 2]) (F.ident @[2, 2]),
+          certifyRank vVerticalCut (F.ident @[1, 1]) (F.reshape @[1, 4] (F.ident @[2, 2])),
+          certifyRank directVerticalCut directVerticalLeft directVerticalRight,
+          certifyRank uHorizontalCut (F.reshape @[4, 1] (F.ident @[2, 2])) (F.ident @[1, 1]),
+          certifyRank vHorizontalCut (F.ident @[2, 2]) (F.ident @[2, 2]),
+          certifyRank directHorizontalCut directHorizontalLeft directHorizontalRight
         ]
     inverseAgreement = F.mult cMatrix cInverse == F.ident @[3, 3]
-    normalizedTarget = F.prod (F.Dims @'[1]) (F.Dims @'[0]) sum (*) cInverse pairedTarget
+    normalizedTarget = restrict (matArray cInverse :& identityMap :& identityMap :& identityMap :& NoMaps) pairedTarget
     targetExponent = sqrt 2 + 1
     plusExponent = 2
     minusExponent = sqrt 2
     sharpExponent = sqrt 3
     witnesses =
       [ Check "direct sums add both square cut ranks" directRanks,
-        Check "naive direct-sum cut mean is 3, not 2 sqrt 2" (near (sqrt (3 * 3)) 3 && not (near 3 (2 * sqrt 2))),
+        Check "naive direct-sum cut mean is 3, not 2 sqrt 2" (near (geometricMeanRank 3 3) 3 && not (near 3 (2 * sqrt 2))),
         Check "integral pairing has the expected unimodular matrix" (toList cMatrix == [1, 1, 0, -1, -2, 0, 0, 0, 1] && inverseAgreement),
-        Check "shifted terms reconstruct the paired two-wire target" (plusTensor + minusUsed == pairedTarget),
+        Check "shifted terms reconstruct the paired two-wire target" (ordinarySum plusTensor minusUsed == pairedTarget),
         Check "unimodular restriction recovers the identity wires" (normalizedTarget == identityTarget),
         Check "plus term factors across X+ Y+ | X- Y-" (plusCut == F.mult plusLeft plusRight && length plusInternals == 108),
         Check "minus term factors across X+ Y- | X- Y+" (minusCut == F.mult minusLeft minusRight && length minusInternals == 48),
