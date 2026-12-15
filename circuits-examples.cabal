@@ -142,7 +142,7 @@ executable example-tensor-geometry
   build-depends:
     base >=4.20 && <5,
     circuits-mat >=0.1 && <0.2,
-    circuits-spectrum >=0.1 && <0.2,
+    circuits-spectrum >=0.2 && <0.3,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
     numhask-space >=0.15 && <0.16,
@@ -158,7 +158,7 @@ executable example-euclidean-crossing
   build-depends:
     base >=4.20 && <5,
     circuits-mat >=0.1 && <0.2,
-    circuits-spectrum >=0.1 && <0.2,
+    circuits-spectrum >=0.2 && <0.3,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
 

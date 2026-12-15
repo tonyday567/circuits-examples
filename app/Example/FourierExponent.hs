@@ -39,10 +39,22 @@ fftCircuit mutant xs = (zipWith (+) evenTransformed oddTransformed <> zipWith su
 hadamard4 :: F.Array '[4, 4] Rational
 hadamard4 =
   F.array
-    [ 1, 1, 1, 1,
-      1, 1, -1, -1,
-      1, -1, 1, -1,
-      1, -1, -1, 1
+    [ 1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      1
     ]
 
 characterPrice :: Double -> Double -> Int -> Double

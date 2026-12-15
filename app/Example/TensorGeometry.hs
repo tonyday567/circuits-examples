@@ -19,7 +19,7 @@ import Circuit.Mat.Harpie (fromF, matF)
 import Circuit.Spectrum.Compression
 import Circuit.Spectrum.Price (Wire (..), networkPrice, wirePrice)
 import Circuit.Spectrum.Rank (fullRank)
-import Circuit.Spectrum.Tensor (LocalMaps (..), matArray)
+import Circuit.Spectrum.Tensor (LocalMaps (..))
 import Data.List.NonEmpty (NonEmpty (..))
 import GHC.TypeNats (KnownNat, type (+))
 import Harpie.Fixed qualified as F
@@ -70,13 +70,13 @@ cwCompression :: Mutant -> Compression '[32, 32, 32] Int
 cwCompression mutant = Compression (explicitCW @32) (termX :| [termW, termY])
   where
     price = logBase 2 31
-    basisMap = matArray (F.array @'[32, 1] (1 : replicate 31 0))
+    basisMap = F.array @'[32, 1] (1 : replicate 31 0)
     unshiftedEmbedding = F.backpermute shifted (F.ident @[32, 32])
       where
         shifted s = S.UnsafeFins [S.getDimL 0 is, S.getDimL 1 is]
           where
             is = S.fromFins s
-    wireMap = matArray $ case mutant of
+    wireMap = case mutant of
       Exact -> shiftEmbedding @31
       Unshifted -> unshiftedEmbedding
     unitWire = F.expand (*) (F.array @'[1] [1]) (F.ident @[31, 31])

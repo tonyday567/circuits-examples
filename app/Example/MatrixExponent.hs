@@ -8,11 +8,11 @@ module Main (main) where
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
-import Prelude qualified as P
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
 import System.IO (hPutStrLn, stderr)
 import Text.Printf (printf)
+import Prelude qualified as P
 
 data Mutant = Exact | Euclidean
   deriving (Eq, Show)

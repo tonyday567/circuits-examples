@@ -15,7 +15,7 @@
 module Main (main) where
 
 import Circuit.Spectrum.Rank (certifyRank, geometricMeanRank)
-import Circuit.Spectrum.Tensor (LocalMaps (..), directSum, identityMap, matArray, ordinarySum, restrict)
+import Circuit.Spectrum.Tensor (LocalMaps (..), directSum, identityMap, ordinarySum, restrict)
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
@@ -291,7 +291,7 @@ checks mutant = (witnesses, (targetExponent, plusExponent, minusExponent, sharpE
           certifyRank directHorizontalCut directHorizontalLeft directHorizontalRight
         ]
     inverseAgreement = F.mult cMatrix cInverse == F.ident @[3, 3]
-    normalizedTarget = restrict (matArray cInverse :& identityMap :& identityMap :& identityMap :& NoMaps) pairedTarget
+    normalizedTarget = restrict (cInverse :& identityMap :& identityMap :& identityMap :& NoMaps) pairedTarget
     targetExponent = sqrt 2 + 1
     plusExponent = 2
     minusExponent = sqrt 2
