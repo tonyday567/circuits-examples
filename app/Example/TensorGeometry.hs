@@ -16,8 +16,10 @@ module Main (main) where
 
 import Circuit.Mat (Finite (..), runMat)
 import Circuit.Mat.Harpie (fromF, matF)
+import Circuit.Spectrum.Compression
 import Circuit.Spectrum.Price (Wire (..), networkPrice, wirePrice)
 import Circuit.Spectrum.Rank (fullRank)
+import Circuit.Spectrum.Tensor (LocalMaps (..), matArray)
 import Data.List.NonEmpty (NonEmpty (..))
 import GHC.TypeNats (KnownNat, type (+))
 import Harpie.Fixed qualified as F
@@ -64,20 +66,23 @@ explicitCW = F.tabulate entry
         j = S.getDimL 1 is
         k = S.getDimL 2 is
 
-cwDecomposition :: Mutant -> F.Array '[32, 32, 32] Int
-cwDecomposition mutant = termX + termW + termY
+cwCompression :: Mutant -> Compression '[32, 32, 32] Int
+cwCompression mutant = Compression (explicitCW @32) (termX :| [termW, termY])
   where
-    basis0 = F.select (F.Dim @0) (S.fin @32 0) (F.ident @[32, 32]) :: F.Array '[32] Int
-    shiftedWire =
-      F.transpose $
-        F.prod (F.Dims @'[1]) (F.Dims @'[1]) sum (*) (shiftEmbedding @31) $
-          F.prod (F.Dims @'[1]) (F.Dims @'[0]) sum (*) (shiftEmbedding @31) (F.ident @[31, 31])
-    wire = case mutant of
-      Exact -> shiftedWire
-      Unshifted -> F.ident @[32, 32]
-    termX = F.expand (*) basis0 wire
-    termW = F.reorder (F.Dims @'[1, 0, 2]) (F.expand (*) basis0 wire)
-    termY = F.reorder (F.Dims @'[1, 2, 0]) (F.expand (*) basis0 wire)
+    price = logBase 2 31
+    basisMap = matArray (F.array @'[32, 1] (1 : replicate 31 0))
+    unshiftedEmbedding = F.backpermute shifted (F.ident @[32, 32])
+      where
+        shifted s = S.UnsafeFins [S.getDimL 0 is, S.getDimL 1 is]
+          where
+            is = S.fromFins s
+    wireMap = matArray $ case mutant of
+      Exact -> shiftEmbedding @31
+      Unshifted -> unshiftedEmbedding
+    unitWire = F.expand (*) (F.array @'[1] [1]) (F.ident @[31, 31])
+    termX = CompressionTerm (Restricted (basisMap :& wireMap :& wireMap :& NoMaps) unitWire) price
+    termW = CompressionTerm (Restricted (wireMap :& basisMap :& wireMap :& NoMaps) (F.reorder (F.Dims @'[1, 0, 2]) unitWire)) price
+    termY = CompressionTerm (Restricted (wireMap :& wireMap :& basisMap :& NoMaps) (F.reorder (F.Dims @'[1, 2, 0]) unitWire)) price
 
 cutX :: F.Array '[32, 32, 32] a -> F.Array '[32, 1024] a
 cutX = F.reshape
@@ -162,13 +167,14 @@ checks mutant = (witnesses, (targetCost, decompositionBound))
     shiftedHasRank3 = fullRank (fmap (fromIntegral :: Int -> Double) shiftedMinor)
     target = F.ident @[32, 32, 32] :: F.Array '[32, 32, 32] Int
     cw = explicitCW @32 :: F.Array '[32, 32, 32] Int
-    reconstructed = cwDecomposition mutant
+    compression = cwCompression mutant
+    reconstructed = reconstruct compression
     targetCuts = [cutX target, cutW target, cutY target]
     cwCuts = [cutX cw, cutW cw, cutY cw]
     targetRanks = cutHasFullRank diagonalMinor <$> targetCuts
     cwRanks = cutHasFullRank cwMinor <$> cwCuts
     targetCost = wirePrice (Wire (triangleReaders placement) 32)
-    decompositionBound = logBase 2 31 + 1.5 * logBase 2 3
+    decompositionBound = compressionBound (triangleReaders placement) compression
     scaled = Placement (siteX placement |* 2) (siteW placement |* 2) (siteY placement |* 2)
     witnesses =
       [ Check "binary diagonal flattens to identity" (binaryMatrix == F.array @[2, 2] [1, 0, 0, 1]),
@@ -181,9 +187,9 @@ checks mutant = (witnesses, (targetCost, decompositionBound))
         Check ("cut rank multiplies crossing dimensions: " ++ show crossingDimension) (factorHasFullRank && crossingDimension == 8),
         Check "shifted wire has reduced rank" shiftedHasRank3,
         Check "embedding then left inverse recovers wire" (recovered == wire),
-        Check "three restricted wires reconstruct little CW" (reconstructed == cw),
+        Check "three restricted wires reconstruct little CW" (certifyCompression compression && reconstructed == cw),
         Check "little CW and diagonal share every cut rank" (targetRanks == replicate 3 True && cwRanks == targetRanks),
-        Check "CW wire bound is below diagonal cost at dimension 32" (decompositionBound < targetCost)
+        Check "CW wire bound is below diagonal cost at dimension 32" (near decompositionBound (logBase 2 31 + 1.5 * logBase 2 3) && decompositionBound < targetCost)
       ]
 
 main :: IO ()
