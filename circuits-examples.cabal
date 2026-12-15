@@ -12,9 +12,9 @@ description:
   closing tick, integer division as a traced loop, reachability through
   the span equipment, word counting with labelled pipeline metering,
   monoidal meter construction with fuelled convergence, finite shared
-  indices with planar tensor-geometry costs, and integral crossing
-  decompositions. Deterministic examples have exact witnesses and named
-  mutants.
+  indices with planar tensor-geometry costs, integral crossing
+  decompositions, and finite computational dependency-graph witnesses.
+  Deterministic examples have exact witnesses and named mutants.
 
 build-type: Simple
 tested-with:
@@ -161,6 +161,67 @@ executable example-euclidean-crossing
     circuits-spectrum >=0.1 && <0.2,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+
+executable example-fourier-exponent
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/FourierExponent.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    harpie >=0.3 && <0.4,
+    numhask >=0.14 && <0.15,
+
+executable example-matrix-exponent
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/MatrixExponent.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    harpie >=0.3 && <0.4,
+    numhask >=0.14 && <0.15,
+
+executable example-tape-multiplication
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/TapeMultiplication.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5
+
+executable example-kleene-recursion
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/KleeneRecursion.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    harpie >=0.3 && <0.4,
+    numhask >=0.14 && <0.15,
+
+executable example-succinct-cook-levin
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/SuccinctCookLevin.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5
 
 executable example-count-law
   import: ghc-options-stanza
