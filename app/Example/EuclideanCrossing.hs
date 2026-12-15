@@ -15,7 +15,7 @@
 module Main (main) where
 
 import Circuit.Spectrum.Rank (certifyRank, geometricMeanRank)
-import Circuit.Spectrum.Tensor (LocalMaps (..), directSum, identityMap, ordinarySum, restrict)
+import Circuit.Spectrum.Tensor (LocalMaps (..), directSum, restrict)
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
@@ -291,7 +291,7 @@ checks mutant = (witnesses, (targetExponent, plusExponent, minusExponent, sharpE
           certifyRank directHorizontalCut directHorizontalLeft directHorizontalRight
         ]
     inverseAgreement = F.mult cMatrix cInverse == F.ident @[3, 3]
-    normalizedTarget = restrict (cInverse :& identityMap :& identityMap :& identityMap :& NoMaps) pairedTarget
+    normalizedTarget = restrict (cInverse :& F.ident :& F.ident :& F.ident :& NoMaps) pairedTarget
     targetExponent = sqrt 2 + 1
     plusExponent = 2
     minusExponent = sqrt 2
@@ -300,7 +300,7 @@ checks mutant = (witnesses, (targetExponent, plusExponent, minusExponent, sharpE
       [ Check "direct sums add both square cut ranks" directRanks,
         Check "naive direct-sum cut mean is 3, not 2 sqrt 2" (near (geometricMeanRank 3 3) 3 && not (near 3 (2 * sqrt 2))),
         Check "integral pairing has the expected unimodular matrix" (toList cMatrix == [1, 1, 0, -1, -2, 0, 0, 0, 1] && inverseAgreement),
-        Check "shifted terms reconstruct the paired two-wire target" (ordinarySum plusTensor minusUsed == pairedTarget),
+        Check "shifted terms reconstruct the paired two-wire target" (F.zipWith (+) plusTensor minusUsed == pairedTarget),
         Check "unimodular restriction recovers the identity wires" (normalizedTarget == identityTarget),
         Check "plus term factors across X+ Y+ | X- Y-" (plusCut == F.mult plusLeft plusRight && length plusInternals == 108),
         Check "minus term factors across X+ Y- | X- Y+" (minusCut == F.mult minusLeft minusRight && length minusInternals == 48),

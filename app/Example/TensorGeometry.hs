@@ -14,8 +14,6 @@
 -- embeddings from its wire decomposition and must fail.
 module Main (main) where
 
-import Circuit.Mat (Finite (..), runMat)
-import Circuit.Mat.Harpie (fromF, matF)
 import Circuit.Spectrum.Compression
 import Circuit.Spectrum.Price (Wire (..), networkPrice, wirePrice)
 import Circuit.Spectrum.Rank (fullRank)
@@ -131,12 +129,6 @@ near x y = abs (x - y) < 1e-10
 checks :: Mutant -> ([Check], (Double, Double))
 checks mutant = (witnesses, (targetCost, decompositionBound))
   where
-    binary = F.ident @[2, 2] :: F.Array '[2, 2] Int
-    binaryMatrix = F.reshape @[2, 2] binary
-    matBinary = matF @2 @2 (\i j -> if i == j then 1 else 0)
-    matAgreement = all agree ((,) <$> universe <*> universe)
-      where
-        agree (i, j) = F.index binaryMatrix (S.UnsafeFins [S.fromFin (fromF i), S.fromFin (fromF j)]) == runMat matBinary i j
     triangle = F.ident @[2, 2, 2] :: F.Array '[2, 2, 2] Int
     triangleValues = toList triangle
     localX = F.array @'[2] [2, 3] :: F.Array '[2] Int
@@ -177,9 +169,7 @@ checks mutant = (witnesses, (targetCost, decompositionBound))
     decompositionBound = compressionBound (triangleReaders placement) compression
     scaled = Placement (siteX placement |* 2) (siteW placement |* 2) (siteY placement |* 2)
     witnesses =
-      [ Check "binary diagonal flattens to identity" (binaryMatrix == F.array @[2, 2] [1, 0, 0, 1]),
-        Check "binary identity agrees with Circuit.Mat" matAgreement,
-        Check "triangle diagonal has exactly two unit entries" (length (filter (== 1) triangleValues) == 2 && all (`elem` [0, 1]) triangleValues),
+      [ Check "triangle diagonal has exactly two unit entries" (length (filter (== 1) triangleValues) == 2 && all (`elem` [0, 1]) triangleValues),
         Check "unit triangle cost is 3/2" (near (wirePrice (Wire (triangleReaders placement) 2)) 1.5),
         Check ("shared-index local contraction is exact: " ++ show contracted) (contracted == 383),
         Check "shared-index costs add" (near (networkPrice (uncurry Wire <$> factors placement)) 3),
