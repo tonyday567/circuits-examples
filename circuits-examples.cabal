@@ -13,7 +13,10 @@ description:
   the span equipment, word counting with labelled pipeline metering,
   monoidal meter construction with fuelled convergence, finite shared
   indices with planar tensor-geometry costs, integral crossing
-  decompositions, and finite computational dependency-graph witnesses.
+  decompositions, finite computational dependency-graph witnesses, the
+  bounded perfect-power search from Beal's conjecture, its spectral
+  height-frequency profiles, quantum and Strassen tensor functionals,
+  scalar adelic comparison and asymptotic-restriction screening.
   Deterministic examples have exact witnesses and named mutants.
 
 build-type: Simple
@@ -26,12 +29,16 @@ extra-doc-files:
   readme.md
 
 extra-source-files:
+  input/adelic-oracles.txt
   input/alice.md
   input/from.reference.txt
   input/from.txt
   input/rle.reference.txt
   input/rle.txt
+  input/tensor-functional-oracles.txt
   input/thread-edges.tsv
+  oracle/adelic.py
+  oracle/tensor_functionals.py
 
 source-repository head
   type: git
@@ -145,6 +152,85 @@ executable example-tensor-geometry
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
     numhask-space >=0.15 && <0.16,
+
+executable example-tensor-functionals
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/TensorFunctionals.hs
+  hs-source-dirs: app
+  other-modules:
+    Example.Oracle
+    Example.PolytopeData
+
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-spectrum >=0.2 && <0.3,
+    harpie >=0.3 && <0.4,
+    numhask >=0.14 && <0.15,
+
+executable example-adelic
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Adelic.hs
+  hs-source-dirs: app
+  other-modules:
+    Example.Oracle
+
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-spectrum >=0.2 && <0.3,
+    numhask >=0.14 && <0.15,
+
+executable example-asymptotic-restriction
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/AsymptoticRestriction.hs
+  hs-source-dirs: app
+  other-modules:
+    Example.PolytopeData
+
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-spectrum >=0.2 && <0.3,
+    numhask >=0.14 && <0.15,
+
+executable example-beal
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Beal.hs
+  hs-source-dirs: app
+  ghc-options:
+    -O2
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    containers >=0.6 && <0.9,
+    harpie >=0.3 && <0.4,
+    numhask >=0.14 && <0.15,
+    vector >=0.12 && <0.14,
+
+executable example-spectral-height
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/SpectralHeight.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-spectrum >=0.2 && <0.3,
+    numhask >=0.14 && <0.15,
 
 executable example-euclidean-crossing
   import: ghc-options-stanza

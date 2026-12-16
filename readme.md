@@ -9,6 +9,11 @@ Circuits programs with real fixtures and oracles:
 - `example-words` counts Alice through an open/read/close/format pipeline with labelled time intervals and an enclosing total, then compares lazy, separately forced, and fused function composition.
 - `example-meter` constructs a monoidal counting meter and exercises fuelled convergence. `First` and `Last` select first/latest result retention; `Sum` and lists demonstrate other folds from the same meter.
 - `example-tensor-geometry` evaluates finite shared-index tensors, planar costs, local restrictions and exact cut ranks, including the little Coppersmith–Winograd comparison from *Arithmetic tensor geometry*.
+- `example-tensor-functionals` evaluates quantum functionals on exact published moment polytopes and fixed-support Strassen bounds for W, GHZ and Coppersmith–Winograd tensors against frozen SciPy oracles.
+- `example-adelic` checks rational product-formula values and the `diag(1,p^m)` finite-place gap and height bound against independent Python `Decimal` expectations.
+- `example-asymptotic-restriction` screens quantum-function inequalities in both directions, certifying the GHZ/W obstruction and T10/T11 incomparability while reporting an unobstructed finite sample as inconclusive.
+- `example-beal` reproduces the bounded perfect-power search in Lemma 2.1 of *Beal's conjecture and primes of order three*. The default uses an independently checked small bound; `--full` runs the published bound below 2^57.
+- `example-spectral-height` evaluates the same paper's two frequency profiles, exact scalar contacts, archimedean kernels and logarithmic height-offset identities through `Circuit.Spectrum.Measurement`.
 - `example-euclidean-crossing` checks direct-sum cut ranks and an exact integer crossing identity from *Euclidean geometry in the asymptotic spectrum of tensors*, with separate asymptotic price calculations.
 - `example-fourier-exponent` compares an exact radix-two Walsh circuit with direct matrix evaluation and computes rectangle character-table prices.
 - `example-matrix-exponent` constructs the two-by-two matrix multiplication tensor and evaluates the tripod ratio nine-fourths.
@@ -16,7 +21,7 @@ Circuits programs with real fixtures and oracles:
 - `example-kleene-recursion` fixes a self-reading controller and checks its exact `Z(u) = I + F(u)` tensor identity.
 - `example-succinct-cook-levin` compares direct NRAM accepting paths with verified execution traces, using bitonic address-time sorting for memory consistency.
 
-The two tensor examples migrate their shared fixed-shape operations, independent Mat restrictions, exact rank certificates and placed prices to the sibling `circuits-spectrum` library. Their entrywise tensors and named mutants remain the migration oracle.
+The tensor examples migrate their shared fixed-shape operations, independent Mat restrictions, exact rank certificates, placed prices and spectral functionals to the sibling `circuits-spectrum` library. Their entrywise tensors, exact fixtures and named mutants remain the migration oracle.
 
 `example-count-law` is an additional oracle rather than another example. It checks every count shape against an independent tally and against every other shape on a three-token literal.
 
