@@ -14,10 +14,10 @@
 -- embeddings from its wire decomposition and must fail.
 module Main (main) where
 
-import Circuit.Spectrum.Compression
-import Circuit.Spectrum.Price (Wire (..), networkPrice, wirePrice)
-import Circuit.Spectrum.Rank (fullRank)
-import Circuit.Spectrum.Tensor (LocalMaps (..))
+import Circuit.ATG.Compression
+import Circuit.ATG.Price (Wire, networkPrice, wire, wirePrice)
+import Circuit.ATG.Rank (fullRank)
+import Circuit.ATG.Tensor (LocalMaps (..), sharedLabel, tensorProduct)
 import Data.List.NonEmpty (NonEmpty (..))
 import GHC.TypeNats (KnownNat, type (+))
 import Harpie.Fixed qualified as F
@@ -106,7 +106,7 @@ cwMinor s = S.UnsafeFins [i, bool j 33 (j == zero)]
     j = S.getDimL 1 is
 
 cutHasFullRank :: (S.Fins '[32, 32] -> S.Fins '[32, 1024]) -> F.Array '[32, 1024] Int -> Bool
-cutHasFullRank minor = fullRank . fmap (fromIntegral :: Int -> Double) . F.backpermute minor
+cutHasFullRank minor = fullRank . fmap (fromIntegral :: Int -> Rational) . F.backpermute minor
 
 placement :: Placement
 placement = Placement (Point 0 0) (Point 0.5 (sqrt 3 / 2)) (Point 1 0)
@@ -123,32 +123,30 @@ ywReaders p = siteY p :| [siteW p]
 factors :: Placement -> [(NonEmpty (Point Double), Int)]
 factors p = [(xyReaders p, 2), (ywReaders p, 4)]
 
+checkedWire :: NonEmpty (Point Double) -> Int -> Wire
+checkedWire sites dimension = fromMaybe (error "invalid wire witness") (wire sites dimension)
+
 near :: Double -> Double -> Bool
 near x y = abs (x - y) < 1e-10
 
 checks :: Mutant -> ([Check], (Double, Double))
 checks mutant = (witnesses, (targetCost, decompositionBound))
   where
-    triangle = F.ident @[2, 2, 2] :: F.Array '[2, 2, 2] Int
+    triangle = sharedLabel @[2, 2, 2] :: F.Array '[2, 2, 2] Int
     triangleValues = toList triangle
     localX = F.array @'[2] [2, 3] :: F.Array '[2] Int
     localW = F.array @'[2] [5, 7] :: F.Array '[2] Int
     localY = F.array @'[2] [11, 13] :: F.Array '[2] Int
     local = F.expand (*) (F.expand (*) localX localW) localY
     contracted = F.fromScalar (F.contract (F.Dims @'[0, 1, 2]) sum (F.zipWith (*) triangle local))
-    factorTensor =
-      F.reshape @[2, 4, 8] $
-        F.reorder (F.Dims @'[0, 2, 1, 3]) $
-          F.expand (*) (F.ident @[2, 2]) (F.ident @[4, 4]) ::
-        F.Array '[2, 4, 8] Int
-    factorCut = F.reshape @[8, 8] factorTensor
-    factorHasFullRank = fullRank (fmap (fromIntegral :: Int -> Double) factorCut)
+    factorCut = tensorProduct (F.ident @[2, 2]) (F.ident @[4, 4]) :: F.Array '[8, 8] Int
+    factorHasFullRank = fullRank (fmap (fromIntegral :: Int -> Rational) factorCut)
     crossingDimension = S.sizeOf @'[2, 4]
-    wire = F.ident @[3, 3] :: F.Array '[3, 3] Int
+    wireTensor = F.ident @[3, 3] :: F.Array '[3, 3] Int
     shifted =
       F.transpose $
         F.prod (F.Dims @'[1]) (F.Dims @'[1]) sum (*) (shiftEmbedding @3) $
-          F.prod (F.Dims @'[1]) (F.Dims @'[0]) sum (*) (shiftEmbedding @3) wire
+          F.prod (F.Dims @'[1]) (F.Dims @'[0]) sum (*) (shiftEmbedding @3) wireTensor
     recovered =
       F.transpose $
         F.prod (F.Dims @'[1]) (F.Dims @'[1]) sum (*) (shiftProjection @3) $
@@ -156,8 +154,8 @@ checks mutant = (witnesses, (targetCost, decompositionBound))
     shiftedMinor = F.backpermute @[3, 3] minor shifted
       where
         minor s = S.UnsafeFins [S.getDimL 0 (S.fromFins s) + 1, S.getDimL 1 (S.fromFins s) + 1]
-    shiftedHasRank3 = fullRank (fmap (fromIntegral :: Int -> Double) shiftedMinor)
-    target = F.ident @[32, 32, 32] :: F.Array '[32, 32, 32] Int
+    shiftedHasRank3 = fullRank (fmap (fromIntegral :: Int -> Rational) shiftedMinor)
+    target = sharedLabel @[32, 32, 32] :: F.Array '[32, 32, 32] Int
     cw = explicitCW @32 :: F.Array '[32, 32, 32] Int
     compression = cwCompression mutant
     reconstructed = reconstruct compression
@@ -165,18 +163,18 @@ checks mutant = (witnesses, (targetCost, decompositionBound))
     cwCuts = [cutX cw, cutW cw, cutY cw]
     targetRanks = cutHasFullRank diagonalMinor <$> targetCuts
     cwRanks = cutHasFullRank cwMinor <$> cwCuts
-    targetCost = wirePrice (Wire (triangleReaders placement) 32)
-    decompositionBound = compressionBound (triangleReaders placement) compression
+    targetCost = wirePrice (checkedWire (triangleReaders placement) 32)
+    decompositionBound = fromMaybe (0 / 0) (compressionBound (triangleReaders placement) compression)
     scaled = Placement (siteX placement |* 2) (siteW placement |* 2) (siteY placement |* 2)
     witnesses =
       [ Check "triangle diagonal has exactly two unit entries" (length (filter (== 1) triangleValues) == 2 && all (`elem` [0, 1]) triangleValues),
-        Check "unit triangle cost is 3/2" (near (wirePrice (Wire (triangleReaders placement) 2)) 1.5),
+        Check "unit triangle cost is 3/2" (near (wirePrice (checkedWire (triangleReaders placement) 2)) 1.5),
         Check ("shared-index local contraction is exact: " ++ show contracted) (contracted == 383),
-        Check "shared-index costs add" (near (networkPrice (uncurry Wire <$> factors placement)) 3),
-        Check "dilation scales shared-index cost" (near (networkPrice (uncurry Wire <$> factors scaled)) 6),
+        Check "shared-index costs add" (near (networkPrice (uncurry checkedWire <$> factors placement)) 3),
+        Check "dilation scales shared-index cost" (near (networkPrice (uncurry checkedWire <$> factors scaled)) 6),
         Check ("cut rank multiplies crossing dimensions: " ++ show crossingDimension) (factorHasFullRank && crossingDimension == 8),
         Check "shifted wire has reduced rank" shiftedHasRank3,
-        Check "embedding then left inverse recovers wire" (recovered == wire),
+        Check "embedding then left inverse recovers wire" (recovered == wireTensor),
         Check "three restricted wires reconstruct little CW" (certifyCompression compression && reconstructed == cw),
         Check "little CW and diagonal share every cut rank" (targetRanks == replicate 3 True && cwRanks == targetRanks),
         Check "CW wire bound is below diagonal cost at dimension 32" (near decompositionBound (logBase 2 31 + 1.5 * logBase 2 3) && decompositionBound < targetCost)

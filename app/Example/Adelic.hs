@@ -3,9 +3,8 @@
 -- | Scalar product-formula and diagonal adelic witnesses over Q.
 module Main (main) where
 
-import Circuit.Spectrum.Adelic
+import Circuit.ATG.Adelic
 import Data.List.NonEmpty (NonEmpty)
-import Data.Maybe (isNothing)
 import Example.Oracle
 import NumHask.Prelude
 import System.Environment (getArgs)
@@ -47,7 +46,8 @@ diagonalCheck :: Mutant -> Oracles -> Integer -> Int -> Double -> String -> Chec
 diagonalCheck mutant oracles p m lambda scaleKey = Check ("diag(1,p^m) local gap and height at " <> key) $ case diagonalView mutant p m lambda of
   Nothing -> False
   Just diagonal ->
-    all checkField
+    all
+      checkField
       [ ("local", diagonalLocalLog diagonal),
         ("gap", diagonalGap diagonal),
         ("height", diagonalHeight diagonal),

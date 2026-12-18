@@ -7,7 +7,7 @@
 -- finite-prime scalar contacts and must fail.
 module Main (main) where
 
-import Circuit.Spectrum.Measurement
+import Circuit.ATG.Measurement
 import Data.List.NonEmpty (NonEmpty (..))
 import NumHask.Prelude
 import System.Environment (getArgs)
@@ -21,17 +21,17 @@ data Mutant = Exact | NoContact
 data Check = Check String Bool
 
 coverD :: Profile
-coverD = Profile (Window 1 2 2 :| [Window 2 5 1])
+coverD = fromMaybe (error "invalid D profile") (profile (Window 1 2 2 :| [Window 2 5 1]))
 
 coverX :: Profile
-coverX = Profile (Window 1 4 2 :| [])
+coverX = fromMaybe (error "invalid X profile") (profile (Window 1 4 2 :| []))
 
 gamma :: Double
 gamma = 0.5772156649015329 + log (2 * pi)
 
-offset :: Mutant -> Profile -> Double
-offset Exact profile = heightOffset gamma [2, 3] profile
-offset NoContact profile = (sameMarkForm gamma profile + reflectionMajorant profile) / (2 * fromRatio (profileMass profile))
+offset :: Mutant -> Profile -> Maybe Double
+offset Exact orderProfile = heightOffset gamma [2, 3] orderProfile
+offset NoContact orderProfile = Just ((sameMarkForm gamma orderProfile + reflectionMajorant orderProfile) / (2 * fromRatio (profileMass orderProfile)))
 
 near :: Double -> Double -> Bool
 near x y = abs (x - y) < 1e-10
@@ -39,15 +39,15 @@ near x y = abs (x - y) < 1e-10
 checks :: Mutant -> ([Check], (Double, Double))
 checks mutant = (witnesses, (phiD, phiX))
   where
-    phiD = offset mutant coverD
-    phiX = offset mutant coverX
+    phiD = fromMaybe (0 / 0) (offset mutant coverD)
+    phiX = fromMaybe (0 / 0) (offset mutant coverX)
     identityD = 132 * log 2 - 137 * log 3 + 90 * log 5 + 21 * log 7 - 69 * gamma
     identityX = 69 * log 2 - 7 * log 3 - 15 * log 5 - 9 * gamma
     witnesses =
       [ Check "D and X profile masses are 13/10 and 3/2" (profileMass coverD == 13 / 10 && profileMass coverX == 3 / 2),
-        Check "D scalar contacts are 13/20 at two and 4/15 at three" (scalarContact 2 coverD == 13 / 20 && scalarContact 3 coverD == 4 / 15),
-        Check "X scalar contacts are one at two and 1/3 at three" (scalarContact 2 coverX == one && scalarContact 3 coverX == 1 / 3),
-        Check "compact supports have no contact at seven" (scalarContact 7 coverD == zero && scalarContact 7 coverX == zero),
+        Check "D scalar contacts are 13/20 at two and 4/15 at three" (scalarContact 2 coverD == Just (13 / 20) && scalarContact 3 coverD == Just (4 / 15)),
+        Check "X scalar contacts are one at two and 1/3 at three" (scalarContact 2 coverX == Just one && scalarContact 3 coverX == Just (1 / 3)),
+        Check "compact supports have no contact at seven" (scalarContact 7 coverD == Just zero && scalarContact 7 coverX == Just zero),
         Check "isolated pivots attain their exact layer bounds" (firstPivot 4 4 == 2 && secondPivot 4 1 4 == one),
         Check "D satisfies the paper's 156 Phi logarithmic identity" (near (156 * phiD) identityD),
         Check "X satisfies the paper's 18 Phi logarithmic identity" (near (18 * phiX) identityX),

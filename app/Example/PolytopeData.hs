@@ -11,7 +11,7 @@ module Example.PolytopeData
   )
 where
 
-import Circuit.Spectrum.Functional
+import Circuit.ATG.Functional
 import Data.List.NonEmpty (NonEmpty (..))
 import NumHask.Prelude
 

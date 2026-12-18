@@ -14,8 +14,8 @@
 -- printed separately from these finite witnesses.
 module Main (main) where
 
-import Circuit.Spectrum.Rank (certifyRank, geometricMeanRank)
-import Circuit.Spectrum.Tensor (LocalMaps (..), directSum, restrict)
+import Circuit.ATG.Rank (certifyRank, geometricMeanRank)
+import Circuit.ATG.Tensor (LocalMaps (..), directSum, restrict)
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude

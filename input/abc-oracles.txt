@@ -1,0 +1,9 @@
+# Independent Python exact-radical and Decimal expectations, precision 60.
+unit_radical 2
+unit_quality 1.000000000000000
+small_radical 6
+small_quality 1.226294385530917
+reyssat_radical 15042
+reyssat_quality 1.629911684127048
+power_radical 1230
+power_quality 1.235303318417829

@@ -16,7 +16,8 @@ description:
   decompositions, finite computational dependency-graph witnesses, the
   bounded perfect-power search from Beal's conjecture, its spectral
   height-frequency profiles, quantum and Strassen tensor functionals,
-  scalar adelic comparison and asymptotic-restriction screening.
+  scalar adelic comparison, exact abc arithmetic, canonical free exponential
+  rings and asymptotic-restriction screening.
   Deterministic examples have exact witnesses and named mutants.
 
 build-type: Simple
@@ -29,6 +30,7 @@ extra-doc-files:
   readme.md
 
 extra-source-files:
+  input/abc-oracles.txt
   input/adelic-oracles.txt
   input/alice.md
   input/from.reference.txt
@@ -37,6 +39,7 @@ extra-source-files:
   input/rle.txt
   input/tensor-functional-oracles.txt
   input/thread-edges.tsv
+  oracle/abc.py
   oracle/adelic.py
   oracle/tensor_functionals.py
 
@@ -148,7 +151,7 @@ executable example-tensor-geometry
 
   build-depends:
     base >=4.20 && <5,
-    circuits-spectrum >=0.2 && <0.3,
+    circuits-atg >=0.2 && <0.3,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
     numhask-space >=0.15 && <0.16,
@@ -167,7 +170,7 @@ executable example-tensor-functionals
 
   build-depends:
     base >=4.20 && <5,
-    circuits-spectrum >=0.2 && <0.3,
+    circuits-atg >=0.2 && <0.3,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
 
@@ -184,7 +187,36 @@ executable example-adelic
 
   build-depends:
     base >=4.20 && <5,
-    circuits-spectrum >=0.2 && <0.3,
+    circuits-atg >=0.2 && <0.3,
+    numhask >=0.14 && <0.15,
+
+executable example-abc
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Abc.hs
+  hs-source-dirs: app
+  other-modules:
+    Example.Oracle
+
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-atg >=0.2 && <0.3,
+    numhask >=0.14 && <0.15,
+
+executable example-exponential-ring
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/ExponentialRing.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-atg >=0.2 && <0.3,
     numhask >=0.14 && <0.15,
 
 executable example-asymptotic-restriction
@@ -200,7 +232,7 @@ executable example-asymptotic-restriction
 
   build-depends:
     base >=4.20 && <5,
-    circuits-spectrum >=0.2 && <0.3,
+    circuits-atg >=0.2 && <0.3,
     numhask >=0.14 && <0.15,
 
 executable example-beal
@@ -229,7 +261,7 @@ executable example-spectral-height
 
   build-depends:
     base >=4.20 && <5,
-    circuits-spectrum >=0.2 && <0.3,
+    circuits-atg >=0.2 && <0.3,
     numhask >=0.14 && <0.15,
 
 executable example-euclidean-crossing
@@ -242,7 +274,7 @@ executable example-euclidean-crossing
 
   build-depends:
     base >=4.20 && <5,
-    circuits-spectrum >=0.2 && <0.3,
+    circuits-atg >=0.2 && <0.3,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
 

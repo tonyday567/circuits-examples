@@ -3,8 +3,8 @@
 -- | Functional obstructions and inconclusive finite searches for asymptotic restriction.
 module Main (main) where
 
-import Circuit.Spectrum.Functional
-import Circuit.Spectrum.Restriction
+import Circuit.ATG.Functional
+import Circuit.ATG.Restriction
 import Data.List.NonEmpty (NonEmpty (..))
 import Example.PolytopeData
 import NumHask.Prelude

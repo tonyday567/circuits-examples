@@ -7,8 +7,8 @@
 -- | Quantum and fixed-support functionals checked against independent SciPy oracles.
 module Main (main) where
 
-import Circuit.Spectrum.Functional
-import Circuit.Spectrum.Support
+import Circuit.ATG.Functional
+import Circuit.ATG.Support
 import Example.Oracle
 import Example.PolytopeData
 import GHC.TypeNats (KnownNat, type (+))
@@ -82,8 +82,10 @@ bigCWFormula q = g optimalB
     q' = fromIntegral q
     g b =
       -(2 * b * q' * logBase 2 (2 * b))
-        - ((1 - 3 * b * q') * logBase 2 ((1 - 3 * b * q') / 3)) / 3
-        - (b * q' + 2 * (1 - 3 * b * q') / 3) * logBase 2 (b * q' + 2 * (1 - 3 * b * q') / 3)
+        - ((1 - 3 * b * q') * logBase 2 ((1 - 3 * b * q') / 3))
+        / 3
+        - (b * q' + 2 * (1 - 3 * b * q') / 3)
+        * logBase 2 (b * q' + 2 * (1 - 3 * b * q') / 3)
     optimalB
       | q == 1 = q' / (2 * (-4 + q' * q')) + sqrt ((32 + q' * q') / (-4 + q' * q') ^ (2 :: Int)) / 6
       | q == 2 = 1 / 9
@@ -124,7 +126,7 @@ checks mutant oracles =
     Check "W and GHZ coordinate weights recover flattening-rank logarithms" (all (\weights -> near (quantumValue mutant weights wPolytope) 1 && near (quantumValue mutant weights ghzPolytope) 1) [Triple 1 0 0, Triple 0 1 0, Triple 0 0 1]),
     Check "offline Sage fixture has six facets and five vertices" (qmpSourceRevision == "6da58a4db260f4eb45e821a7b533ffbd7aeb405c" && length (polytopeFacets ghzPolytope) == 6 && length (polytopeVertices ghzPolytope) == 5),
     oracleCheck oracles "linear marginal support matches SciPy linprog" "ghz_linear_support" (supportFunction (Marginals (Triple [1, 0] [0, 0] [0, 0])) ghzPolytope),
-    Check "W fixed-support and tight-Strassen claims stay distinct" (case (fixedSupportEntropy uniformWeights (smallCW @1 @Int), tightStrassenEntropy TightBasis uniformWeights (smallCW @1 @Int)) of (Just fixed, Just tight) -> supportClaim fixed == FixedBasisUpperBound && supportClaim tight == TightStrassenValue && near (entropyValue (supportResult fixed)) (entropyValue (supportResult tight)); _ -> False),
+    Check "W fixed-support and tight-Strassen claims stay distinct" (case (fixedSupportEntropy uniformWeights (smallCW @1 @Int), tightStrassenEntropy TightBasis uniformWeights (smallCW @1 @Int)) of (Just fixed, Just tight) -> supportClaim fixed == FixedBasisApproximation && supportClaim tight == TightBasisApproximation && near (entropyValue (supportResult fixed)) (entropyValue (supportResult tight)); _ -> False),
     smallCheck @1 mutant oracles 1,
     smallCheck @2 mutant oracles 2,
     smallCheck @5 mutant oracles 5,
