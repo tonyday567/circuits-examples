@@ -158,7 +158,7 @@ executable example-tensor-geometry
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
     numhask-atg >=0.2 && <0.3,
     numhask-space >=0.15 && <0.16,
 
@@ -173,7 +173,7 @@ executable example-interpolation
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
     numhask-atg >=0.2 && <0.3,
 
 executable example-planar-geometry
@@ -201,7 +201,7 @@ executable example-two-error
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
     numhask-atg >=0.2 && <0.3,
 
 executable example-arithmetic-transfer
@@ -215,7 +215,7 @@ executable example-arithmetic-transfer
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
     numhask-atg >=0.2 && <0.3,
 
 executable example-slice-rank
@@ -229,7 +229,7 @@ executable example-slice-rank
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
     numhask-atg >=0.2 && <0.3,
 
 executable example-applications
@@ -243,7 +243,7 @@ executable example-applications
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
     numhask-atg >=0.2 && <0.3,
 
 executable example-filtration
@@ -287,7 +287,7 @@ executable example-tensor-functionals
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
     numhask-atg >=0.2 && <0.3,
 
 executable example-adelic
@@ -364,7 +364,7 @@ executable example-beal
     base >=4.20 && <5,
     containers >=0.6 && <0.9,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
     vector >=0.12 && <0.14,
 
 executable example-spectral-height
@@ -391,7 +391,7 @@ executable example-euclidean-crossing
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
     numhask-atg >=0.2 && <0.3,
 
 executable example-fourier-exponent
@@ -405,7 +405,7 @@ executable example-fourier-exponent
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
 
 executable example-matrix-exponent
   import: ghc-options-stanza
@@ -418,7 +418,7 @@ executable example-matrix-exponent
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
 
 executable example-tape-multiplication
   import: ghc-options-stanza
@@ -442,7 +442,7 @@ executable example-kleene-recursion
   build-depends:
     base >=4.20 && <5,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
 
 executable example-succinct-cook-levin
   import: ghc-options-stanza
