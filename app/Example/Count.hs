@@ -28,7 +28,7 @@ module Example.Count
   )
 where
 
-import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), SigCopy (..), SigDiscard (..), SigMerge (..), Zero (..))
+import Circuit.Bimonoid (Copy, CopyT (..), Discard, DiscardT (..), MergeT (..), SigCopy (..), SigDiscard (..), SigMerge (..), ZeroT (..))
 import Circuit.Category ((.>))
 import Circuit.Net (Net, SigPar (..))
 import Circuit.Syntax (Syntax (..), run, (:+:) (..))
@@ -52,17 +52,17 @@ import Text.Printf (printf)
 newtype Counts = Counts (Map.Map String Int)
   deriving (Eq, Show)
 
-instance Merge (->) Counts where
-  merge (Counts a, Counts b) = Counts (Map.unionWith (+) a b)
+instance MergeT (,) (->) Counts where
+  mergeT (Counts a, Counts b) = Counts (Map.unionWith (+) a b)
 
-instance Zero (->) Counts where
-  zero _ = Counts Map.empty
+instance ZeroT (,) (->) Counts where
+  zeroT _ = Counts Map.empty
 
-instance Copy (->) Counts where
-  copy c = (c, c)
+instance CopyT (,) (->) Counts where
+  copyT c = (c, c)
 
-instance Discard (->) Counts where
-  discard _ = ()
+instance DiscardT (,) (->) Counts where
+  discardT _ = ()
 
 -- ---------------------------------------------------------------------------
 -- the rows, as the library spells them
