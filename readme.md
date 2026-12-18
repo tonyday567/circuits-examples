@@ -10,6 +10,7 @@ Circuits programs with real fixtures and oracles:
 - `example-meter` constructs a monoidal counting meter and exercises fuelled convergence. `First` and `Last` select first/latest result retention; `Sum` and lists demonstrate other folds from the same meter.
 - `example-tensor-geometry` evaluates finite shared-index tensors, planar costs, local restrictions and exact cut ranks, including the little Coppersmith–Winograd comparison from *Arithmetic tensor geometry*.
 - `example-interpolation` evaluates and multiplies exact sparse polynomials, recovers product coefficients from samples at 0, 1 and -1, and uses the same Lagrange maps to reconstruct the binary addition tensor.
+- `example-planar-geometry` evaluates overflow-safe spectral smooth maxima, entropy-optimal weights, transport and copying bounds, detour gains and the optimal normalized heavy-wire triangle placements from *Arithmetic tensor geometry*.
 - `example-tensor-functionals` evaluates quantum functionals on exact published moment polytopes and fixed-support Strassen approximations for W, GHZ and Coppersmith–Winograd tensors against frozen SciPy oracles.
 - `example-adelic` checks rational product-formula values and the `diag(1,p^m)` finite-place gap and height bound against independent Python `Decimal` expectations.
 - `example-abc` checks coprime sums, exact radicals and logarithmic qualities against independent Python `Decimal` expectations, and retains the effective theorem's six-level threshold symbolically.

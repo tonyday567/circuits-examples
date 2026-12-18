@@ -17,7 +17,8 @@ description:
   bounded perfect-power search from Beal's conjecture, its spectral
   height-frequency profiles, quantum and Strassen tensor functionals,
   scalar adelic comparison, exact abc arithmetic, canonical free exponential
-  rings, exact Lagrange interpolation and asymptotic-restriction screening.
+  rings, exact Lagrange interpolation, spectral and planar bounds, and
+  asymptotic-restriction screening.
   Deterministic examples have exact witnesses and named mutants.
 
 build-type: Simple
@@ -169,6 +170,20 @@ executable example-interpolation
     circuits-atg >=0.2 && <0.3,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+
+executable example-planar-geometry
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/PlanarGeometry.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-atg >=0.2 && <0.3,
+    numhask >=0.14 && <0.15,
+    numhask-space >=0.15 && <0.16,
 
 executable example-tensor-functionals
   import: ghc-options-stanza
