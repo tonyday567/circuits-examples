@@ -46,6 +46,8 @@ oracles =
     oracle "example-interpolation" "--mutant constant-basis" Failure,
     oracle "example-planar-geometry" "" Success,
     oracle "example-planar-geometry" "--mutant naive-overflow" Failure,
+    oracle "example-two-error" "" Success,
+    oracle "example-two-error" "--mutant free-denominators" Failure,
     oracle "example-tensor-functionals" "" Success,
     oracle "example-tensor-functionals" "--mutant uniform" Failure,
     oracle "example-tensor-functionals" "--mutant vertex" Failure,
