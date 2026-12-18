@@ -9,9 +9,9 @@ maintainer: circuits contributors
 synopsis: circuits examples and their oracles
 description:
   Corpus counting through the bimonoid, run-length encoding through a
-  closing tick, integer division as a traced loop, reachability through
-  the span equipment, word counting with labelled pipeline metering, and
-  monoidal meter construction with fuelled convergence.
+  closing tick, integer division as a traced loop, word counting with
+  labelled pipeline metering, and monoidal meter construction with fuelled
+  convergence.
   Deterministic examples have exact witnesses and named mutants.
 
 build-type: Simple
@@ -29,7 +29,6 @@ extra-source-files:
   input/from.txt
   input/rle.reference.txt
   input/rle.txt
-  input/thread-edges.tsv
 
 source-repository head
   type: git
@@ -109,18 +108,6 @@ executable example-divmod
   import: ghc-options-stanza
   default-language: GHC2024
   main-is: Example/DivMod.hs
-  hs-source-dirs: app
-  ghc-options:
-    -rtsopts
-
-  build-depends:
-    base >=4.20 && <5,
-    circuits >=0.3 && <0.4,
-
-executable example-reach
-  import: ghc-options-stanza
-  default-language: GHC2024
-  main-is: Example/Reach.hs
   hs-source-dirs: app
   ghc-options:
     -rtsopts
