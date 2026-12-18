@@ -42,6 +42,8 @@ oracles =
     oracle "example-reach" "--mutant 6" Failure,
     oracle "example-tensor-geometry" "" Success,
     oracle "example-tensor-geometry" "--mutant unshifted" Failure,
+    oracle "example-interpolation" "" Success,
+    oracle "example-interpolation" "--mutant constant-basis" Failure,
     oracle "example-tensor-functionals" "" Success,
     oracle "example-tensor-functionals" "--mutant uniform" Failure,
     oracle "example-tensor-functionals" "--mutant vertex" Failure,
