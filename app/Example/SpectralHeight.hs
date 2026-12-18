@@ -7,8 +7,8 @@
 -- finite-prime scalar contacts and must fail.
 module Main (main) where
 
-import Circuit.ATG.Measurement
 import Data.List.NonEmpty (NonEmpty (..))
+import NumHask.ATG.Measurement
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

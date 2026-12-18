@@ -6,8 +6,8 @@
 -- @--mutant multiplicities@ counts repeated prime factors and must fail.
 module Main (main) where
 
-import Circuit.ATG.Abc
 import Example.Oracle
+import NumHask.ATG.Abc
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

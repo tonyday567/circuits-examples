@@ -19,7 +19,10 @@ description:
   scalar adelic comparison, exact abc arithmetic, canonical free exponential
   rings, exact Lagrange interpolation, spectral and planar bounds, exact
   two-error decompositions, arithmetic rank and planar bounds, modular
-  comparison, quadratic traces and arithmetic transfer, and
+  comparison, quadratic traces and arithmetic transfer, arithmetic slice-rank
+  bounds, rational tensor heights and adelic comparison, inspection and
+  hidden-position application models, sparse value tensors and masked digits,
+  vanishing-order filtrations and polynomial orbit tests, and
   asymptotic-restriction screening.
   Deterministic examples have exact witnesses and named mutants.
 
@@ -154,9 +157,9 @@ executable example-tensor-geometry
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
+    numhask-atg >=0.2 && <0.3,
     numhask-space >=0.15 && <0.16,
 
 executable example-interpolation
@@ -169,9 +172,9 @@ executable example-interpolation
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-planar-geometry
   import: ghc-options-stanza
@@ -183,8 +186,8 @@ executable example-planar-geometry
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
     numhask >=0.14 && <0.15,
+    numhask-atg >=0.2 && <0.3,
     numhask-space >=0.15 && <0.16,
 
 executable example-two-error
@@ -197,9 +200,9 @@ executable example-two-error
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-arithmetic-transfer
   import: ghc-options-stanza
@@ -211,9 +214,63 @@ executable example-arithmetic-transfer
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
+    numhask-atg >=0.2 && <0.3,
+
+executable example-slice-rank
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/SliceRank.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
+    numhask-atg >=0.2 && <0.3,
+
+executable example-applications
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Applications.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
+    numhask-atg >=0.2 && <0.3,
+
+executable example-filtration
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Filtration.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    numhask >=0.14 && <0.15,
+    numhask-atg >=0.2 && <0.3,
+
+executable example-value
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Value.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+
+  build-depends:
+    base >=4.20 && <5,
+    numhask >=0.14 && <0.15,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-tensor-functionals
   import: ghc-options-stanza
@@ -229,9 +286,9 @@ executable example-tensor-functionals
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-adelic
   import: ghc-options-stanza
@@ -246,8 +303,8 @@ executable example-adelic
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
     numhask >=0.14 && <0.15,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-abc
   import: ghc-options-stanza
@@ -262,8 +319,8 @@ executable example-abc
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
     numhask >=0.14 && <0.15,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-exponential-ring
   import: ghc-options-stanza
@@ -275,8 +332,8 @@ executable example-exponential-ring
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
     numhask >=0.14 && <0.15,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-asymptotic-restriction
   import: ghc-options-stanza
@@ -291,8 +348,8 @@ executable example-asymptotic-restriction
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
     numhask >=0.14 && <0.15,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-beal
   import: ghc-options-stanza
@@ -306,8 +363,8 @@ executable example-beal
   build-depends:
     base >=4.20 && <5,
     containers >=0.6 && <0.9,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
     vector >=0.12 && <0.14,
 
 executable example-spectral-height
@@ -320,8 +377,8 @@ executable example-spectral-height
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
     numhask >=0.14 && <0.15,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-euclidean-crossing
   import: ghc-options-stanza
@@ -333,9 +390,9 @@ executable example-euclidean-crossing
 
   build-depends:
     base >=4.20 && <5,
-    circuits-atg >=0.2 && <0.3,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
+    numhask-atg >=0.2 && <0.3,
 
 executable example-fourier-exponent
   import: ghc-options-stanza
@@ -347,8 +404,8 @@ executable example-fourier-exponent
 
   build-depends:
     base >=4.20 && <5,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
 
 executable example-matrix-exponent
   import: ghc-options-stanza
@@ -360,8 +417,8 @@ executable example-matrix-exponent
 
   build-depends:
     base >=4.20 && <5,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
 
 executable example-tape-multiplication
   import: ghc-options-stanza
@@ -384,8 +441,8 @@ executable example-kleene-recursion
 
   build-depends:
     base >=4.20 && <5,
-    harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3 && <0.4,
 
 executable example-succinct-cook-levin
   import: ghc-options-stanza

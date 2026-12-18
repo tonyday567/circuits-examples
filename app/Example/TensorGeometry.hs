@@ -14,14 +14,14 @@
 -- embeddings from its wire decomposition and must fail.
 module Main (main) where
 
-import Circuit.ATG.Compression
-import Circuit.ATG.Price (Wire, networkPrice, wire, wirePrice)
-import Circuit.ATG.Rank (fullRank)
-import Circuit.ATG.Tensor (LocalMaps (..), sharedLabel, tensorProduct)
 import Data.List.NonEmpty (NonEmpty (..))
 import GHC.TypeNats (KnownNat, type (+))
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Compression
+import NumHask.ATG.Price (Wire, networkPrice, wire, wirePrice)
+import NumHask.ATG.Rank (fullRank)
+import NumHask.ATG.Tensor (LocalMaps (..), sharedLabel, tensorProduct)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import NumHask.Space.Point (Point (..))
 import System.Environment (getArgs)

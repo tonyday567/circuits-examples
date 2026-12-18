@@ -14,10 +14,10 @@
 -- printed separately from these finite witnesses.
 module Main (main) where
 
-import Circuit.ATG.Rank (certifyRank, geometricMeanRank)
-import Circuit.ATG.Tensor (LocalMaps (..), directSum, restrict)
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Rank (certifyRank, geometricMeanRank)
+import NumHask.ATG.Tensor (LocalMaps (..), directSum, restrict)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

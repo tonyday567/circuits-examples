@@ -11,8 +11,8 @@ module Example.PolytopeData
   )
 where
 
-import Circuit.ATG.Functional
 import Data.List.NonEmpty (NonEmpty (..))
+import NumHask.ATG.Functional
 import NumHask.Prelude
 
 polytopeSourceRevision :: String

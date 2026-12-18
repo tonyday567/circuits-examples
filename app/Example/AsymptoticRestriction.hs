@@ -3,10 +3,10 @@
 -- | Functional obstructions and inconclusive finite searches for asymptotic restriction.
 module Main (main) where
 
-import Circuit.ATG.Functional
-import Circuit.ATG.Restriction
 import Data.List.NonEmpty (NonEmpty (..))
 import Example.PolytopeData
+import NumHask.ATG.Functional
+import NumHask.ATG.Restriction
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

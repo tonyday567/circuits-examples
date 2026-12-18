@@ -5,8 +5,8 @@
 -- | example-matrix-exponent ⟜ the matrix tensor and tripod exponent.
 module Main (main) where
 
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

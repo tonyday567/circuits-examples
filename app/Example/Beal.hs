@@ -16,7 +16,7 @@ import Data.Set qualified as Set
 import Data.Vector.Unboxed qualified as VU
 import Data.Word (Word64)
 import GHC.TypeNats (KnownNat, SomeNat (..), someNatVal)
-import Harpie.Fixed.Unboxed qualified as F
+import NumHask.Array.Fixed.Unboxed qualified as F
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

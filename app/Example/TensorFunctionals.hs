@@ -7,13 +7,13 @@
 -- | Quantum and fixed-support functionals checked against independent SciPy oracles.
 module Main (main) where
 
-import Circuit.ATG.Functional
-import Circuit.ATG.Support
 import Example.Oracle
 import Example.PolytopeData
 import GHC.TypeNats (KnownNat, type (+))
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Functional
+import NumHask.ATG.Support
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

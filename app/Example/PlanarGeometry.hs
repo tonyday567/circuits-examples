@@ -6,9 +6,9 @@
 -- fail on large finite costs that the stable implementation handles.
 module Main (main) where
 
-import Circuit.ATG.Planar
-import Circuit.ATG.Spectral
 import Data.List.NonEmpty (NonEmpty (..))
+import NumHask.ATG.Planar
+import NumHask.ATG.Spectral
 import NumHask.Prelude
 import NumHask.Space.Point (Point (..))
 import System.Environment (getArgs)

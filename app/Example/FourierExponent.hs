@@ -5,7 +5,7 @@
 -- | example-fourier-exponent ⟜ exact Walsh circuits and rectangle prices.
 module Main (main) where
 
-import Harpie.Fixed qualified as F
+import NumHask.Array.Fixed qualified as F
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

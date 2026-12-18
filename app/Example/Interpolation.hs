@@ -7,9 +7,9 @@
 -- and must fail.
 module Main (main) where
 
-import Circuit.ATG.PolyA
-import Circuit.ATG.Tensor
-import Harpie.Fixed qualified as F
+import NumHask.ATG.PolyA
+import NumHask.ATG.Tensor
+import NumHask.Array.Fixed qualified as F
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

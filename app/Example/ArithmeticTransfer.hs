@@ -9,12 +9,12 @@
 -- output entry independently. Both mutants must fail.
 module Main (main) where
 
-import Circuit.ATG.Modular
-import Circuit.ATG.Planar
-import Circuit.ATG.Rank
-import Circuit.ATG.Transfer
-import Circuit.ATG.TwoError
-import Harpie.Fixed qualified as F
+import NumHask.ATG.Modular
+import NumHask.ATG.Planar
+import NumHask.ATG.Rank
+import NumHask.ATG.Transfer
+import NumHask.ATG.TwoError
+import NumHask.Array.Fixed qualified as F
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)

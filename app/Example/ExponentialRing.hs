@@ -6,7 +6,7 @@
 -- @--mutant addition@ incorrectly sends exp(x+y) to exp(x)+exp(y) and must fail.
 module Main (main) where
 
-import Circuit.ATG.ExponentialRing
+import NumHask.ATG.ExponentialRing
 import NumHask.Prelude
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
