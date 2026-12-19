@@ -5,6 +5,7 @@ Circuits programs with real fixtures and oracles:
 - `example-count` counts the pinned bus-log `from` projection through bimonoid rows, in left-fold, tree, and shard shapes.
 - `example-rle` run-length encodes a real ASCII file through a `Body` machine and an explicit closing tick.
 - `example-divmod` computes quotient and remainder by repeated subtraction through `Knot Either`.
+- `example-fit` trains a toy 1→2→1 tanh network with a local finite-difference Adam loop and checks that loss decreases, the forward pass is finite, and losses are non-negative.
 - `example-words` counts Alice through an open/read/close/format pipeline with labelled time intervals and an enclosing total, then compares lazy, separately forced, and fused function composition.
 - `example-meter` constructs a monoidal counting meter and exercises fuelled convergence. `First` and `Last` select first/latest result retention; `Sum` and lists demonstrate other folds from the same meter.
 - `example-bus-browser` renders and exercises the live bus browser through the circuits, parser and free-agent interfaces.

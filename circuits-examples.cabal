@@ -10,8 +10,9 @@ synopsis: circuits examples and their oracles
 description:
   Corpus counting through the bimonoid, run-length encoding through a
   closing tick, integer division as a traced loop, word counting with
-  labelled pipeline metering, and monoidal meter construction with fuelled
-  convergence.
+  labelled pipeline metering, monoidal meter construction with fuelled
+  convergence, and a toy two-layer network fit with an executable loss
+  oracle.
   Deterministic examples have exact witnesses and named mutants.
 
 build-type: Simple
@@ -115,6 +116,19 @@ executable example-divmod
   build-depends:
     base >=4.20 && <5,
     circuits >=0.3 && <0.4,
+
+executable example-fit
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Fit.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+    -main-is
+    Example.Fit
+
+  build-depends:
+    base >=4.20 && <5,
 
 executable example-count-law
   import: ghc-options-stanza
