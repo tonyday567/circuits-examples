@@ -28,7 +28,7 @@ module Example.Count
   )
 where
 
-import Circuit.Bimonoid (Copy, CopyT (..), Discard, DiscardT (..), MergeT (..), SigCopy (..), SigDiscard (..), SigMerge (..), ZeroT (..))
+import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), SigCopy (..), SigDiscard (..), SigMerge (..), Zero (..))
 import Circuit.Category ((.>))
 import Circuit.Net (Net, SigPar (..))
 import Circuit.Syntax (Syntax (..), run, (:+:) (..))
@@ -52,17 +52,17 @@ import Text.Printf (printf)
 newtype Counts = Counts (Map.Map String Int)
   deriving (Eq, Show)
 
-instance MergeT (,) (->) Counts where
-  mergeT (Counts a, Counts b) = Counts (Map.unionWith (+) a b)
+instance Merge (,) (->) Counts where
+  merge (Counts a, Counts b) = Counts (Map.unionWith (+) a b)
 
-instance ZeroT (,) (->) Counts where
-  zeroT _ = Counts Map.empty
+instance Zero (,) (->) Counts where
+  zero _ = Counts Map.empty
 
-instance CopyT (,) (->) Counts where
-  copyT c = (c, c)
+instance Copy (,) (->) Counts where
+  copy c = (c, c)
 
-instance DiscardT (,) (->) Counts where
-  discardT _ = ()
+instance Discard (,) (->) Counts where
+  discard _ = ()
 
 -- ---------------------------------------------------------------------------
 -- the rows, as the library spells them
@@ -75,7 +75,7 @@ singleton = Lift (\t -> Counts (Map.singleton t 1))
 -- | The signature is
 -- @SigCompose :+: SigPar :+: SigSwap :+: SigCopy :+: SigDiscard :+: SigMerge
 -- :+: SigZero@, so a structural row is an 'Oper' at a fixed injection depth.
-copyRowAt :: (Copy (->) a) => Net (,) (->) a (a, a)
+copyRowAt :: (Copy (,) (->) a) => Net (,) (->) a (a, a)
 copyRowAt = Oper (R (R (R (L SigCopy))))
 
 -- | Parallel composition on 'Net' is the 'SigPar' row; 'Circuits.Tensor.tensor'
@@ -86,7 +86,7 @@ parNet f g = Oper (R (L (SigPar f g)))
 copyRow :: Net (,) (->) Counts (Counts, Counts)
 copyRow = copyRowAt
 
-discardRowAt :: (Discard (->) a) => Net (,) (->) a ()
+discardRowAt :: (Discard (,) (->) a) => Net (,) (->) a ()
 discardRowAt = Oper (R (R (R (R (L SigDiscard)))))
 
 discardRow :: Net (,) (->) Counts ()
@@ -151,16 +151,16 @@ shapeTree m toks = rounds (map (run singleton) toks)
 shapeShard :: Mutant -> [String] -> Counts
 shapeShard m toks =
   let (as, bs) = splitAt (length toks `div` 2) toks
-      leftStep = stepOf (copyTo TakeFirst)
-      rightStep = stepOf (copyTo TakeSecond)
+      leftStep = stepOf (copyo TakeFirst)
+      rightStep = stepOf (copyo TakeSecond)
       mutantStep = stepOf (copyRowAt .> parNet singleton singleton .> mergeRow)
       ca = foldl' (curry (run (if m == KeyShard then mutantStep else leftStep))) (Counts Map.empty) as
       cb = foldl' (curry (run rightStep)) (Counts Map.empty) bs
    in mergeVia m ca cb
   where
-    copyTo :: Side -> Net (,) (->) String Counts
-    copyTo TakeFirst = copyRowAt .> parNet singleton discardRowAt .> Lift fst
-    copyTo TakeSecond = copyRowAt .> parNet discardRowAt singleton .> Lift snd
+    copyo :: Side -> Net (,) (->) String Counts
+    copyo TakeFirst = copyRowAt .> parNet singleton discardRowAt .> Lift fst
+    copyo TakeSecond = copyRowAt .> parNet discardRowAt singleton .> Lift snd
 
 data Side = TakeFirst | TakeSecond
   deriving (Eq)
