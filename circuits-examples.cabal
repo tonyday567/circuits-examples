@@ -185,6 +185,20 @@ executable example-net-plain
     base >=4.20 && <5,
     circuits >=0.3 && <0.4,
 
+executable example-turtles
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Turtles.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+    -main-is
+    Example.Turtles
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits >=0.3 && <0.4,
+
 executable circuits-examples-axioma
   import: ghc-options-stanza
   default-language: GHC2024

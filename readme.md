@@ -10,6 +10,7 @@ Circuits programs with real fixtures and oracles:
 - `example-meter` constructs a monoidal counting meter and exercises fuelled convergence. `First` and `Last` select first/latest result retention; `Sum` and lists demonstrate other folds from the same meter.
 - `example-bus-browser` renders and exercises the live bus browser through the circuits, parser and free-agent interfaces.
 - `example-net-plain` writes the same `Net` without the `Syntax` layer sum — `runP`, `asFreeTraceP`, `widenP`, one interpreter per target — and compares four paired terms against the library. It is the explanation of what the signature sum buys and what it costs.
+- `example-turtles` asks what a channel is and answers "turtles all the way down": arrow, then channel, then a container read as a coalgebra, then `seal` closing it to a function. Each level is eliminated by an ordinary function, and `tape` / the `uncons` loop / `mapAccumL` agree on every sample.
 
 `example-count-law` is an additional oracle rather than another example. It checks every count shape against an independent tally and against every other shape on a three-token literal.
 
