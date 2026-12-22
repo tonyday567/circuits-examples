@@ -29,7 +29,7 @@ count f =
   ( K \a -> pure (1, f a),
     Channel
       (K \(ch, a) -> pure (ch <> (1, f a)))
-      (K \ch -> pure ((), ch))
+      (K \ch -> pure (ch, ch))
   )
 
 convergenceFailure :: Int64 -> Either o Text

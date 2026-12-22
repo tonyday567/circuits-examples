@@ -104,7 +104,7 @@ emptyBoard :: BoardState
 emptyBoard = BoardState [] (Just "Waiting for bus status…")
 
 boardBody :: Moore (,) BoardState (->) (Either Text [SeatView]) BoardState
-boardBody = Channel (uncurry updateBoard) ((),)
+boardBody = Channel (uncurry updateBoard) (\s -> (s, s))
 
 updateBoard :: BoardState -> Either Text [SeatView] -> BoardState
 updateBoard _ (Right seats) = BoardState seats Nothing

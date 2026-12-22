@@ -19,8 +19,8 @@
 -- a hand-written recursion in the same language.
 module Main (main) where
 
+import Circuit.Knot (Knot (..))
 import Circuit.Syntax (run)
-import Circuit.Trace (Knot (..))
 import Control.Exception (evaluate)
 import Control.Monad (forM_, unless)
 import System.CPUTime (getCPUTime)

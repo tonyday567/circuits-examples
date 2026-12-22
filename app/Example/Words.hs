@@ -15,10 +15,10 @@ module Example.Words
 where
 
 import Circuit.Category (K (..), (.>))
+import Circuit.Knot (FreeTrace)
 import Circuit.Meter (Nanos, TimePipeline, carry, carryT, clock, lap, laps, start, stop)
 import Circuit.Syntax (Syntax (Lift), eval)
-import Circuit.Trace (FreeTrace)
-import Circuit.Traced (trace)
+import Circuit.Trace (trace)
 import Control.DeepSeq (force)
 import Control.Exception (evaluate)
 import Data.Bool (bool)
