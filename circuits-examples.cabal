@@ -171,6 +171,20 @@ executable example-bus-browser
     text >=2.1 && <2.2,
     time >=1.9 && <1.16,
 
+executable example-net-plain
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/NetPlain.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+    -main-is
+    Example.NetPlain
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits >=0.3 && <0.4,
+
 executable circuits-examples-axioma
   import: ghc-options-stanza
   default-language: GHC2024
