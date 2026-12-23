@@ -19,3 +19,6 @@ packages:
   ../prettychart/prettychart.cabal
 
 write-ghc-environment-files: always
+
+-- prettychart-0.4.0.0 still bounds numhask-space <0.14 while the tree carries 0.15
+allow-newer: prettychart:numhask-space
