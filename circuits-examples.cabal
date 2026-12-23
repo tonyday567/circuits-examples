@@ -199,6 +199,22 @@ executable example-turtles
     base >=4.20 && <5,
     circuits >=0.3 && <0.4,
 
+executable example-pipes
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: Example/Pipes.hs
+  hs-source-dirs: app
+  ghc-options:
+    -rtsopts
+    -main-is
+    Example.Pipes
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits >=0.3 && <0.4,
+    mtl >=2.3 && <2.4,
+    pipes >=4.3 && <4.4,
+
 executable circuits-examples-axioma
   import: ghc-options-stanza
   default-language: GHC2024

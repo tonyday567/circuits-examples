@@ -41,7 +41,8 @@ oracles =
     oracle "example-fit" "" Success,
     oracle "example-count-law" "" Success,
     oracle "example-count-law" "--mutant union" Failure,
-    oracle "example-count-law" "--mutant keyshard" Failure
+    oracle "example-count-law" "--mutant keyshard" Failure,
+    oracle "example-pipes" "" Success
   ]
 
 commandFor :: Oracle -> String

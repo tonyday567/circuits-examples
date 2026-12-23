@@ -15,6 +15,7 @@ packages:
   ../markup-parse/markup-parse.cabal
   ../numhask/numhask.cabal
   ../numhask-space/numhask-space.cabal
+  ../post/post.cabal
   ../prettychart/prettychart.cabal
 
 write-ghc-environment-files: always
