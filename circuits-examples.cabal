@@ -159,6 +159,7 @@ executable example-bus-browser
   build-depends:
     async >=2.2 && <2.3,
     base >=4.20 && <5,
+    bus >=0.1 && <0.2,
     chart-svg >=0.8 && <0.9,
     circuits >=0.3 && <0.4,
     circuits-parser >=0.1 && <0.2,

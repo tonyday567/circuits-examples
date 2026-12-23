@@ -16,9 +16,9 @@ module Example.BusBrowser
   )
 where
 
+import Bus.Post qualified as BusPost
 import Chart
 import Circuit.Channel (Channel (..), Moore)
-import Circuit.Post qualified as CircuitPost
 import Control.Concurrent (threadDelay)
 import Control.Concurrent.Async (async)
 import Control.Monad (forM, forever, unless)
@@ -56,10 +56,10 @@ data Post = Post
 decodePost :: Text -> Either Text Post
 decodePost line = case decodeRow line of
   Left message -> Left message
-  Right (timestamp, CircuitPost.Post senders recipients identity _ body) ->
+  Right (timestamp, BusPost.Post senders recipients identity _ body) ->
     Right
       Post
-        { postId = fromIntegral identity,
+        { postId = fromMaybe 0 identity,
           postTimestamp = T.pack (formatTime defaultTimeLocale "%Y-%m-%dT%H:%M:%S" timestamp),
           postFrom = T.intercalate "," senders,
           postTo = recipients,
